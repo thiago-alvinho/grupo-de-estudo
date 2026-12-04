@@ -36,6 +36,7 @@ Alpine.data('topbarSearch', function () {
   return {
     query: '',
     open: false,
+    expanded: false,
     loading: false,
     users: [],
     tracks: [],
@@ -43,6 +44,26 @@ Alpine.data('topbarSearch', function () {
       const input = this.$el.querySelector('input[name="q"]')
       if (input && input.value) {
         this.query = input.value
+        this.expanded = true
+      }
+    },
+    expandSearch() {
+      this.expanded = true
+      this.$nextTick(() => {
+        const input = this.$refs.searchInput
+        if (input) {
+          input.focus()
+        }
+      })
+    },
+    collapseSearch() {
+      this.open = false
+      this.expanded = false
+    },
+    handleClickOutside() {
+      this.open = false
+      if (!this.query.trim()) {
+        this.expanded = false
       }
     },
     async search() {

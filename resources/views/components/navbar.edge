@@ -13,36 +13,59 @@
       @end
     </div>
 
-    <form
-      action="{{ route('search.index') }}"
-      method="GET"
-      class="topbar-search"
+    <div
+      class="topbar__middle"
       x-data="topbarSearch"
-      x-on:click.outside="open = false"
-      x-on:keydown.escape.window="open = false"
+      x-on:click.outside="handleClickOutside()"
+      x-on:keydown.escape.window="collapseSearch()"
     >
-      <span class="topbar-search__icon" aria-hidden="true">
-        @svg('lucide:search', { width: 15, height: 15 })
-      </span>
-      <input
-        type="search"
-        name="q"
-        value="{{ request.input('q', '') }}"
-        class="topbar-search__input"
-        placeholder="Buscar usuários ou trilhas..."
-        autocomplete="off"
-        aria-label="Buscar usuários e trilhas"
-        x-model="query"
-        x-on:input.debounce.220ms="search()"
-        x-on:focus="if (query.trim().length >= 1) open = true"
-      />
-
-      <div
-        class="topbar-search__dropdown"
-        x-show="open"
-        x-cloak
-        x-transition.opacity.duration.120ms
+      <form
+        action="{{ route('search.index') }}"
+        method="GET"
+        class="topbar-search"
+        x-bind:class="expanded ? 'topbar-search--expanded' : ''"
       >
+        <button
+          type="button"
+          class="topbar-search__trigger"
+          x-on:click="expanded ? $refs.searchInput.focus() : expandSearch()"
+          aria-label="Abrir busca"
+          title="Buscar usuários ou trilhas"
+        >
+          @svg('lucide:search', { width: 15, height: 15 })
+        </button>
+        <input
+          x-ref="searchInput"
+          type="search"
+          name="q"
+          value="{{ request.input('q', '') }}"
+          class="topbar-search__input"
+          placeholder="Buscar usuários ou trilhas..."
+          autocomplete="off"
+          aria-label="Buscar usuários e trilhas"
+          x-bind:tabindex="expanded ? '0' : '-1'"
+          x-model="query"
+          x-on:input.debounce.220ms="search()"
+          x-on:focus="expanded = true; if (query.trim().length >= 1) open = true"
+        />
+        <button
+          type="button"
+          class="topbar-search__close"
+          x-show="expanded"
+          x-cloak
+          x-on:click="query = ''; collapseSearch()"
+          aria-label="Fechar busca"
+          title="Fechar busca"
+        >
+          @svg('lucide:x', { width: 14, height: 14 })
+        </button>
+
+        <div
+          class="topbar-search__dropdown"
+          x-show="open && expanded"
+          x-cloak
+          x-transition.opacity.duration.120ms
+        >
         <template x-if="loading">
           <div class="topbar-search__empty">Buscando...</div>
         </template>
@@ -102,30 +125,33 @@
             <span>Ver todos os resultados para "<span x-text="query.trim()"></span>" →</span>
           </button>
         </template>
-      </div>
-    </form>
+        </div>
+      </form>
 
-    <div class="topbar__right">
       @if(auth?.user?.isAdmin)
-        <div class="ui-box-30">
+        <div
+          class="topbar__admin-links"
+          x-bind:class="expanded ? 'topbar__admin-links--hidden' : ''"
+        >
           @navLink({
             route: 'admin.users',
-            class: 'topbar__nav-link',
-            class: 'ui-box-26',
+            class: 'topbar__nav-link topbar__nav-link--admin',
           })
-            @svg('lucide:users', { width: 14, height: 14 })
+            @svg('lucide:users', { width: 15, height: 15 })
             <span>Usuários</span>
           @end
           @navLink({
             route: 'admin.videos',
-            class: 'topbar__nav-link',
-            class: 'ui-box-26',
+            class: 'topbar__nav-link topbar__nav-link--admin',
           })
-            @svg('lucide:video', { width: 14, height: 14 })
+            @svg('lucide:video', { width: 15, height: 15 })
             <span>Vídeos</span>
           @end
         </div>
       @end
+    </div>
+
+    <div class="topbar__right">
       @if(auth?.user && !auth.user.isAdmin)
         @navLink({
           route: 'tracks.explore',

@@ -504,11 +504,131 @@ select {
   white-space: nowrap;
 }
 
+.topbar__middle {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+
 .topbar-search {
   position: relative;
-  flex: 1 1 260px;
-  max-width: 420px;
-  min-width: 160px;
+  display: flex;
+  align-items: center;
+  flex: 0 1 36px;
+  width: 36px;
+  max-width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--elevated);
+  transition:
+    flex-basis 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.topbar-search:hover {
+  border-color: var(--line-2);
+}
+
+.topbar-search--expanded {
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 100%;
+  border-color: var(--primary);
+  background: var(--card);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+}
+
+.topbar-search__trigger {
+  position: relative;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.topbar-search__trigger:hover,
+.topbar-search--expanded .topbar-search__trigger {
+  color: var(--ink);
+}
+
+.topbar-search__close {
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.topbar-search__close:hover {
+  color: var(--ink);
+  background: var(--elevated);
+}
+
+.topbar__admin-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+  flex-shrink: 0;
+  max-width: 260px;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    padding-right 0.3s ease,
+    margin-left 0.3s ease,
+    border-color 0.2s ease;
+}
+
+.topbar__admin-links--hidden {
+  max-width: 0;
+  opacity: 0;
+  padding-right: 0;
+  margin-left: -10px;
+  border-right-color: transparent;
+  pointer-events: none;
+}
+
+.topbar__nav-link--admin {
+  height: 36px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  border-radius: var(--r);
+}
+
+.topbar__nav-link--admin:hover {
+  background: var(--elevated);
 }
 
 .topbar-search__icon {
@@ -522,18 +642,28 @@ select {
 }
 
 .topbar-search__input {
-  width: 100%;
-  height: 36px;
-  padding: 0 14px 0 36px;
+  width: 0;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: none;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--elevated);
+  background: transparent;
   color: var(--ink);
   font-size: 13.5px;
+  opacity: 0;
+  pointer-events: none;
   transition:
-    border-color 0.15s ease,
-    background 0.15s ease,
-    box-shadow 0.15s ease;
+    opacity 0.2s ease,
+    padding 0.25s ease;
+}
+
+.topbar-search--expanded .topbar-search__input {
+  width: 100%;
+  padding: 0 8px 0 2px;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .topbar-search__input::placeholder {
@@ -543,9 +673,6 @@ select {
 
 .topbar-search__input:focus {
   outline: none;
-  border-color: var(--primary);
-  background: var(--card);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
 }
 
 .topbar-search__dropdown {
@@ -1332,6 +1459,84 @@ select {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--ring);
+}
+
+.tracks-search-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tracks-filter-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background 0.15s ease;
+}
+
+.tracks-filter-btn:hover,
+.tracks-filter-btn--active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface-tint);
+}
+
+.tracks-filter-btn__dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.tracks-filter-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.tracks-filter-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1.5px solid var(--line);
+  background: var(--elevated);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.tracks-filter-option:hover {
+  border-color: var(--line-2);
+}
+
+.tracks-filter-option--selected {
+  border-color: var(--primary);
+  background: var(--surface-tint);
+  color: var(--primary);
 }
 
 .confirm-modal-backdrop {
@@ -2258,7 +2463,9 @@ select {
 .user-dropdown {
   position: absolute;
   top: calc(100% + 10px);
-  right: 0;
+  left: 50%;
+  right: auto;
+  margin-left: -120px;
   width: 240px;
   background: var(--card);
   border: 1px solid var(--line);
@@ -2269,6 +2476,14 @@ select {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+@media (max-width: 720px) {
+  .user-dropdown {
+    left: auto;
+    right: 0;
+    margin-left: 0;
+  }
 }
 
 .user-dropdown__header {

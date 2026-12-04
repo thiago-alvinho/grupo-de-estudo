@@ -8,12 +8,25 @@
     x-data="{
       search: '',
       viewMode: 'grid',
+      filterModalOpen: false,
+      filterPublic: false,
+      filterPrivate: false,
+      hasActiveFilter() {
+        return this.filterPublic || this.filterPrivate
+      },
+      clearFilters() {
+        this.filterPublic = false
+        this.filterPrivate = false
+      },
       matchesTrack(ds) {
-      const q = this.search.trim().toLowerCase()
-      if (q && !ds.title.includes(q) && !ds.desc.includes(q)) return false
-      return true
+        const q = this.search.trim().toLowerCase()
+        if (q && !(ds.title || '').includes(q)) return false
+        if (this.filterPublic && !this.filterPrivate && ds.visibility !== 'public') return false
+        if (this.filterPrivate && !this.filterPublic && ds.visibility !== 'private') return false
+        return true
       }
-      }"
+    }"
+    x-on:keydown.escape.window="filterModalOpen = false"
     class="ui-box-114"
   >
     {{-- Page Header & Greeting --}}
@@ -63,17 +76,30 @@
           {{ summary.totalTracks }}
           {{ summary.totalTracks === 1 ? 'trilha' : 'trilhas' }}
         </span>
-        <div class="tracks-inline-search">
-          <span class="tracks-inline-search__icon">
-            @svg('lucide:search', { width: 15, height: 15 })
-          </span>
-          <input
-            type="search"
-            class="tracks-inline-search__input"
-            placeholder="Filtrar trilhas..."
-            x-model="search"
-            aria-label="Filtrar minhas trilhas"
-          />
+        <div class="tracks-search-controls">
+          <div class="tracks-inline-search">
+            <span class="tracks-inline-search__icon">
+              @svg('lucide:search', { width: 15, height: 15 })
+            </span>
+            <input
+              type="search"
+              class="tracks-inline-search__input"
+              placeholder="Buscar suas trilhas..."
+              x-model="search"
+              aria-label="Buscar suas trilhas"
+            />
+          </div>
+          <button
+            type="button"
+            class="tracks-filter-btn"
+            x-bind:class="hasActiveFilter() ? 'tracks-filter-btn--active' : ''"
+            x-on:click="filterModalOpen = true"
+            title="Filtrar por visibilidade"
+            aria-label="Filtrar por visibilidade"
+          >
+            @svg('lucide:list-filter', { width: 15, height: 15 })
+            <span class="tracks-filter-btn__dot" x-show="hasActiveFilter()" x-cloak></span>
+          </button>
         </div>
       </div>
 
@@ -119,5 +145,75 @@
       </div>
     @end
     @!pagination({ paginator })
+
+    {{-- Visibility Filter Modal --}}
+    <div
+      class="flash-overlay"
+      x-show="filterModalOpen"
+      x-cloak
+      x-transition.opacity.duration.150ms
+      x-on:click.self="filterModalOpen = false"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tracks-filter-modal-title"
+    >
+      <div class="profile-modal-card">
+        <div class="profile-modal-card__header">
+          <h2 id="tracks-filter-modal-title" class="profile-modal-card__title">Filtrar trilhas</h2>
+          <button
+            type="button"
+            class="profile-modal-card__close"
+            x-on:click="filterModalOpen = false"
+            aria-label="Fechar"
+          >
+            @svg('lucide:x', { width: 18, height: 18 })
+          </button>
+        </div>
+
+        <div class="tracks-filter-options">
+          <button
+            type="button"
+            class="tracks-filter-option"
+            x-bind:class="filterPublic ? 'tracks-filter-option--selected' : ''"
+            x-on:click="filterPublic = !filterPublic"
+            x-bind:aria-pressed="filterPublic"
+          >
+            @svg('lucide:globe', { width: 16, height: 16 })
+            <span>Pública</span>
+          </button>
+
+          <button
+            type="button"
+            class="tracks-filter-option"
+            x-bind:class="filterPrivate ? 'tracks-filter-option--selected' : ''"
+            x-on:click="filterPrivate = !filterPrivate"
+            x-bind:aria-pressed="filterPrivate"
+          >
+            @svg('lucide:lock', { width: 16, height: 16 })
+            <span>Privada</span>
+          </button>
+        </div>
+
+        <div class="profile-modal-card__actions profile-modal-card__actions--split">
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            x-show="hasActiveFilter()"
+            x-on:click="clearFilters()"
+          >
+            Limpar filtros
+          </button>
+          <div class="profile-modal-card__actions-right">
+            <button
+              type="button"
+              class="btn btn--primary btn--sm"
+              x-on:click="filterModalOpen = false"
+            >
+              Aplicar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 @end
