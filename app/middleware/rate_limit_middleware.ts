@@ -25,11 +25,7 @@ export function clearRateLimits() {
  * authentication and track-unlock routes against brute-force attacks.
  */
 export default class RateLimitMiddleware {
-  async handle(
-    ctx: HttpContext,
-    next: NextFn,
-    options: RateLimitOptions = {}
-  ) {
+  async handle(ctx: HttpContext, next: NextFn, options: RateLimitOptions = {}) {
     const maxAttempts = options.maxAttempts ?? 5
     const windowMs = options.windowMs ?? 60_000
     const now = Date.now()

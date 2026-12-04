@@ -10,12 +10,12 @@
       return true
       }
       }"
-    
-   class="ui-box-38">
+    class="ui-box-38"
+  >
     {{-- Header --}}
     <div class="hero-greeting">
       <div>
-        <div  class="ui-box-39">
+        <div class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:globe', { width: 13, height: 13 })
             <span>Comunidade</span>
@@ -122,9 +122,7 @@
                     <span>Você participa</span>
                   </span>
                 @elseif(track.memberStatus === 'pending')
-                  <span class="badge ui-box-141" >
-                    <span>Pendente</span>
-                  </span>
+                  <span class="badge ui-box-141"><span>Pendente</span></span>
                 @end
               </div>
               @link({
@@ -137,13 +135,13 @@
               @if(track.description)
                 <p class="track-card__desc">{{ track.description }}</p>
               @else
-                <p class="track-card__desc ui-box-33" >
+                <p class="track-card__desc ui-box-33">
                   Trilha organizada com videoaulas do YouTube e acompanhamento de progresso individual.
                 </p>
               @end
             </div>
 
-            <div class="track-card__footer ui-box-35" >
+            <div class="track-card__footer ui-box-35">
               @if(track.hasJoined)
                 @link({
                   route: 'tracks.show',
@@ -182,8 +180,7 @@
               @end
 
               <div class="track-card__actions">
-                <span
-                  class="mono ui-box-142" >
+                <span class="mono ui-box-142">
                   @svg('lucide:user', { width: 12, height: 12 })
                   <span>{{ track.authorName }}</span>
                 </span>
@@ -201,7 +198,7 @@
           </div>
           <h2>Nenhuma trilha criada ainda</h2>
           <p>Seja o primeiro a criar uma trilha de estudos na plataforma!</p>
-          <div  class="ui-box-143">
+          <div class="ui-box-143">
             @link({ route: 'tracks.create', class: 'btn btn--primary' })
               @svg('lucide:plus', { width: 16, height: 16 })
               <span>Criar Primeira Trilha</span>

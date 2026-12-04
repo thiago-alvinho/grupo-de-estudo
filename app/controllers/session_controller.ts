@@ -33,7 +33,10 @@ export default class SessionController {
         error.code === 'E_INVALID_CREDENTIALS'
       ) {
         session.flashExcept(['password'])
-        session.flash('error', 'E-mail ou senha inválidos. Verifique suas credenciais e tente novamente.')
+        session.flash(
+          'error',
+          'E-mail ou senha inválidos. Verifique suas credenciais e tente novamente.'
+        )
         return response.redirect().back()
       }
 

@@ -1,26 +1,20 @@
 @layouts.marketing()
-  <main
-    class="app-main ui-box-83" >
-    <div
-      
-     class="ui-box-84">
+  <main class="app-main ui-box-83">
+    <div class="ui-box-84">
       <span class="badge badge--primary">
         @svg('lucide:sparkles', { width: 14, height: 14 })
         <span>Plataforma Colaborativa de Estudos</span>
       </span>
 
-      <h1
-        class="display-font ui-box-85" >
+      <h1 class="display-font ui-box-85">
         Transforme vídeos do YouTube em trilhas de estudo organizadas
       </h1>
 
-      <p  class="ui-box-86">
+      <p class="ui-box-86">
         Monte suas playlists de estudo, acompanhe seu progresso aula a aula, faça anotações e prepare-se para estudar em salas sincronizadas com seus amigos.
       </p>
 
-      <div
-        
-       class="ui-box-87">
+      <div class="ui-box-87">
         @if(auth?.user)
           @link({ route: 'tracks.index', class: 'btn btn--primary' })
             @svg('lucide:compass', { width: 17, height: 17 })

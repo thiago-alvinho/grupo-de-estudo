@@ -58,7 +58,11 @@ class TrackAccessService {
     return { ok: true, redirectTo: 'show', trackPublicId: track.publicId }
   }
 
-  async unlockWithPassword(trackUuid: string, user: User, password: string): Promise<ServiceResult> {
+  async unlockWithPassword(
+    trackUuid: string,
+    user: User,
+    password: string
+  ): Promise<ServiceResult> {
     const track = await this.findTrackByPublicId(trackUuid)
 
     if (!track.accessPassword) {
@@ -142,7 +146,8 @@ class TrackAccessService {
     return {
       ok: true,
       flashType: 'success',
-      message: 'Solicitação enviada! O autor da trilha foi notificado e você será avisado quando aprovado.',
+      message:
+        'Solicitação enviada! O autor da trilha foi notificado e você será avisado quando aprovado.',
       redirectTo: 'show',
       trackPublicId: track.publicId,
     }

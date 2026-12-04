@@ -3,7 +3,11 @@
     <div class="topbar__left">
       @!logo()
       <span class="topbar__divider" aria-hidden="true"></span>
-      @navLink({ route: 'tracks.index', exact: true, class: 'topbar__nav-link topbar__nav-link--left' })
+      @navLink({
+        route: 'tracks.index',
+        exact: true,
+        class: 'topbar__nav-link topbar__nav-link--left',
+      })
         @svg('lucide:compass', { width: 16, height: 16 })
         <span>Minhas Trilhas</span>
       @end
@@ -33,15 +37,18 @@
         x-on:focus="if (query.trim().length >= 1) open = true"
       />
 
-      <div class="topbar-search__dropdown" x-show="open" x-cloak x-transition.opacity.duration.120ms>
+      <div
+        class="topbar-search__dropdown"
+        x-show="open"
+        x-cloak
+        x-transition.opacity.duration.120ms
+      >
         <template x-if="loading">
           <div class="topbar-search__empty">Buscando...</div>
         </template>
-
         <template x-if="!loading && tracks.length === 0 && users.length === 0">
           <div class="topbar-search__empty">Nenhum usuário ou trilha encontrado.</div>
         </template>
-
         <template x-if="!loading && tracks.length > 0">
           <div class="topbar-search__group">
             <div class="topbar-search__group-title">Trilhas</div>
@@ -57,21 +64,17 @@
                 <span
                   class="badge ui-box-28"
                   :class="track.isPublic ? 'badge--primary' : ''"
-                  
-                  x-text="track.isPublic ? 'Pública' : 'Privada'" ></span>
+                  x-text="track.isPublic ? 'Pública' : 'Privada'"
+                ></span>
               </a>
             </template>
           </div>
         </template>
-
         <template x-if="!loading && users.length > 0">
           <div class="topbar-search__group">
             <div class="topbar-search__group-title">Usuários</div>
             <template x-for="u in users" :key="'u-' + u.id">
-              <a
-                :href="'/users/' + u.publicId"
-                class="topbar-search__item"
-              >
+              <a :href="'/users/' + u.publicId" class="topbar-search__item">
                 <template x-if="u.avatarUrl">
                   <img
                     :src="u.avatarUrl"
@@ -80,10 +83,7 @@
                   />
                 </template>
                 <template x-if="!u.avatarUrl">
-                  <span
-                    class="user-pill__avatar ui-box-29"
-                    x-text="u.initials"
-                  ></span>
+                  <span class="user-pill__avatar ui-box-29" x-text="u.initials"></span>
                 </template>
                 <span class="topbar-search__item-main">
                   <span class="topbar-search__item-title" x-text="u.fullName"></span>
@@ -91,13 +91,12 @@
                 <span
                   class="badge ui-box-28"
                   :class="u.isAdmin ? 'badge--primary' : ''"
-                  
-                  x-text="u.isAdmin ? 'Admin' : 'Estudante'" ></span>
+                  x-text="u.isAdmin ? 'Admin' : 'Estudante'"
+                ></span>
               </a>
             </template>
           </div>
         </template>
-
         <template x-if="!loading && query.trim().length >= 1">
           <button type="submit" class="topbar-search__footer">
             <span>Ver todos os resultados para "<span x-text="query.trim()"></span>" →</span>
@@ -108,9 +107,7 @@
 
     <div class="topbar__right">
       @if(auth?.user?.isAdmin)
-        <div
-          
-         class="ui-box-30">
+        <div class="ui-box-30">
           @navLink({
             route: 'admin.users',
             class: 'topbar__nav-link',
@@ -163,6 +160,7 @@
                 @else
                   <span class="user-pill__avatar">{{ auth.user.initials }}</span>
                 @end
+
                 <span
                   class="notif-dot notif-dot--avatar"
                   x-show="unreadCount > 0"
@@ -230,11 +228,8 @@
               @end
             </div>
           </div>
-
           @if(auth.user.isAdmin)
-            <span class="badge badge--primary ui-box-31" >
-              Admin
-            </span>
+            <span class="badge badge--primary ui-box-31">Admin</span>
           @end
         </div>
       @end

@@ -1,9 +1,9 @@
 @layouts.app({ title: 'Painel Administrativo — Usuários' })
-  <div  class="ui-box-38">
+  <div class="ui-box-38">
     {{-- Header --}}
     <div class="hero-greeting">
       <div>
-        <div  class="ui-box-39">
+        <div class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:shield', { width: 13, height: 13 })
             <span>Painel Administrativo</span>
@@ -16,99 +16,69 @@
       </div>
     </div>
     {{-- Stats Row --}}
-    <div
-      
-     class="ui-box-66">
-      <div class="panel ui-box-41" >
-        <span  class="ui-box-67">Total de Usuários</span>
-        <div
-          class="display-font ui-box-68" >
-          {{ stats.totalUsers }}
-        </div>
+    <div class="ui-box-66">
+      <div class="panel ui-box-41">
+        <span class="ui-box-67">Total de Usuários</span>
+        <div class="display-font ui-box-68">{{ stats.totalUsers }}</div>
       </div>
-      <div class="panel ui-box-41" >
-        <span  class="ui-box-67">Estudantes</span>
-        <div
-          class="display-font ui-box-69" >
-          {{ stats.totalStudents }}
-        </div>
+      <div class="panel ui-box-41">
+        <span class="ui-box-67">Estudantes</span>
+        <div class="display-font ui-box-69">{{ stats.totalStudents }}</div>
       </div>
-      <div class="panel ui-box-41" >
-        <span  class="ui-box-67">Administradores</span>
-        <div
-          class="display-font ui-box-70" >
-          {{ stats.totalAdmins }}
-        </div>
+      <div class="panel ui-box-41">
+        <span class="ui-box-67">Administradores</span>
+        <div class="display-font ui-box-70">{{ stats.totalAdmins }}</div>
       </div>
     </div>
     {{-- Users Table --}}
-    <div class="panel ui-box-49" >
-      <div  class="ui-box-50">
-        <table  class="ui-box-51">
+    <div class="panel ui-box-49">
+      <div class="ui-box-50">
+        <table class="ui-box-51">
           <thead>
-            <tr  class="ui-box-52">
-              <th  class="ui-box-71">
-                ID
-              </th>
-              <th  class="ui-box-54">
-                Nome e E-mail
-              </th>
-              <th  class="ui-box-54">Papel</th>
-              <th  class="ui-box-54">
-                Trilhas Criadas
-              </th>
-              <th  class="ui-box-54">
-                Aulas Concluídas
-              </th>
-              <th
-                
-               class="ui-box-55">
-                Ações
-              </th>
+            <tr class="ui-box-52">
+              <th class="ui-box-71">ID</th>
+              <th class="ui-box-54">Nome e E-mail</th>
+              <th class="ui-box-54">Papel</th>
+              <th class="ui-box-54">Trilhas Criadas</th>
+              <th class="ui-box-54">Aulas Concluídas</th>
+              <th class="ui-box-55">Ações</th>
             </tr>
           </thead>
           <tbody>
             @each(u in users)
-              <tr  class="ui-box-56">
-                <td
-                  
-                 class="ui-box-72">
-                  #{{ u.id }}
-                </td>
-                <td  class="ui-box-57">
-                  <div  class="ui-box-16">
-                    <span
-                      class="user-pill__avatar ui-box-73" >
-                      {{ u.initials }}
-                    </span>
+              <tr class="ui-box-56">
+                <td class="ui-box-72">#{{ u.id }}</td>
+                <td class="ui-box-57">
+                  <div class="ui-box-16">
+                    <span class="user-pill__avatar ui-box-73">{{ u.initials }}</span>
                     <div>
-                      <div  class="ui-box-60">{{ u.fullName }}</div>
-                      <div  class="ui-box-74">{{ u.email }}</div>
+                      <div class="ui-box-60">{{ u.fullName }}</div>
+                      <div class="ui-box-74">{{ u.email }}</div>
                     </div>
                   </div>
                 </td>
-                <td  class="ui-box-57">
+                <td class="ui-box-57">
                   @if(u.isAdmin)
-                    <span class="badge badge--primary ui-box-75" >
+                    <span class="badge badge--primary ui-box-75">
                       @svg('lucide:shield-check', { width: 12, height: 12 })
                       <span>Administrador</span>
                     </span>
                   @else
-                    <span class="badge ui-box-76" >
+                    <span class="badge ui-box-76">
                       @svg('lucide:graduation-cap', { width: 12, height: 12 })
                       <span>Estudante</span>
                     </span>
                   @end
                 </td>
-                <td  class="ui-box-77">
+                <td class="ui-box-77">
                   {{ u.tracksCount }}
                   {{ u.tracksCount === 1 ? 'trilha' : 'trilhas' }}
                 </td>
-                <td  class="ui-box-78">
+                <td class="ui-box-78">
                   {{ u.completedLessonsCount }}
                   {{ u.completedLessonsCount === 1 ? 'aula' : 'aulas' }}
                 </td>
-                <td  class="ui-box-64">
+                <td class="ui-box-64">
                   @if(u.id !== auth.user.id)
                     @form({
                       route: 'admin.users.toggle_role',
@@ -131,7 +101,7 @@
                       </button>
                     @end
                   @else
-                    <span class="badge ui-box-79" >(Sua conta)</span>
+                    <span class="badge ui-box-79">(Sua conta)</span>
                   @end
                 </td>
               </tr>

@@ -9,8 +9,8 @@
       previewPublic: {{ isAdmin && old('isPublic') === 'true' ? 'true' : 'false' }},
       submitting: false
       }"
-    
-   class="ui-box-114">
+    class="ui-box-114"
+  >
     {{-- Top Action Bar & Header Title --}}
     <div class="workspace-header">
       @link({ route: 'tracks.index', class: 'back-link' })
@@ -48,7 +48,7 @@
               <h2 class="surface-card__title">1. Informações Básicas da Trilha</h2>
             </div>
 
-            <div  class="ui-box-112">
+            <div class="ui-box-112">
               @field.root({ name: 'title' })
                 <div class="field__label-row">
                   @!field.label({ text: 'Título da Trilha *' })
@@ -67,7 +67,7 @@
               @field.root({ name: 'description' })
                 <div class="field__label-row">
                   @!field.label({ text: 'Descrição e Objetivos Pedagógicos (opcional)' })
-                  <span  class="ui-box-20">Resumo da trilha</span>
+                  <span class="ui-box-20">Resumo da trilha</span>
                 </div>
                 @!textarea.control({
                   placeholder:
@@ -80,7 +80,7 @@
 
               <div>
                 @if(isAdmin)
-                  <span class="field__label ui-box-115" >
+                  <span class="field__label ui-box-115">
                     Visibilidade da Trilha (Exclusivo Admin)
                   </span>
                   <input
@@ -94,14 +94,12 @@
                       x-bind:class="!previewPublic ? 'visibility-card--active' : ''"
                       x-on:click="previewPublic = false"
                     >
-                      <span  class="ui-box-116">
+                      <span class="ui-box-116">
                         @svg('lucide:lock', { width: 18, height: 18 })
                       </span>
                       <div>
-                        <div  class="ui-box-11">
-                          <span  class="ui-box-117">Trilha Privada</span>
-                        </div>
-                        <p  class="ui-box-118">
+                        <div class="ui-box-11"><span class="ui-box-117">Trilha Privada</span></div>
+                        <p class="ui-box-118">
                           Visível apenas para a sua conta ou convidados aprovados. Ideal para estudos pessoais ou rascunhos.
                         </p>
                       </div>
@@ -112,19 +110,15 @@
                       x-bind:class="previewPublic ? 'visibility-card--active' : ''"
                       x-on:click="previewPublic = true"
                     >
-                      <span  class="ui-box-116">
+                      <span class="ui-box-116">
                         @svg('lucide:globe', { width: 18, height: 18 })
                       </span>
                       <div>
-                        <div  class="ui-box-11">
-                          <span  class="ui-box-117">
-                            Trilha Pública Oficial
-                          </span>
-                          <span class="badge badge--ok ui-box-31" >
-                            Admin
-                          </span>
+                        <div class="ui-box-11">
+                          <span class="ui-box-117">Trilha Pública Oficial</span>
+                          <span class="badge badge--ok ui-box-31">Admin</span>
                         </div>
-                        <p  class="ui-box-118">
+                        <p class="ui-box-118">
                           Disponível para todos os estudantes da plataforma acompanharem com progresso individual.
                         </p>
                       </div>
@@ -152,8 +146,7 @@
                       minlength="3"
                       maxlength="100"
                     />
-                    <span
-                      class="field__help ui-box-119" >
+                    <span class="field__help ui-box-119">
                       Quem tiver esta senha entra imediatamente. Sem senha (ou para quem não souber), o usuário ainda pode solicitar acesso para você aprovar.
                     </span>
                     @!field.error()
@@ -163,8 +156,7 @@
             </div>
           </section>
           {{-- Footer Action Bar --}}
-          <div
-            class="surface-card ui-box-120" >
+          <div class="surface-card ui-box-120">
             @link({ route: 'tracks.index', class: 'btn btn--ghost' })
               Cancelar
             @end
@@ -179,19 +171,16 @@
         @end
       </div>
       {{-- Right Column: Live Preview & Pedagogical Tips --}}
-      <aside  class="ui-box-121">
-        <div class="surface-card ui-box-122" >
-          <div
-            
-           class="ui-box-123">
-            <span
-              
-             class="ui-box-124">
+      <aside class="ui-box-121">
+        <div class="surface-card ui-box-122">
+          <div class="ui-box-123">
+            <span class="ui-box-124">
               @svg('lucide:eye', {
                 width: 15,
                 height: 15,
                 class: 'ui-box-1',
               })
+              
               
               
               
@@ -203,15 +192,16 @@
 
 
 
+
             </span>
-            <span class="mono ui-box-23" >No Dashboard</span>
+            <span class="mono ui-box-23">No Dashboard</span>
           </div>
 
-          <p  class="ui-box-125">
+          <p class="ui-box-125">
             Assim é como o cartão da sua trilha será exibido no painel de estudos:
           </p>
 
-          <div class="track-card ui-box-126" >
+          <div class="track-card ui-box-126">
             <div class="track-card__accent"></div>
             <div>
               <div class="track-card__badges">
@@ -231,41 +221,39 @@
 
               <h4
                 class="track-card__title ui-box-127"
-                
-                x-text="previewTitle.trim() ? previewTitle : 'Título da sua trilha acadêmica'" >
+                x-text="previewTitle.trim() ? previewTitle : 'Título da sua trilha acadêmica'"
+              >
                 Título da sua trilha acadêmica
               </h4>
 
               <p
                 class="track-card__desc ui-box-128"
-                
-                x-text="previewDesc.trim() ? previewDesc : 'A descrição que você digitar aparecerá resumida aqui no cartão da trilha.'" >
+                x-text="previewDesc.trim() ? previewDesc : 'A descrição que você digitar aparecerá resumida aqui no cartão da trilha.'"
+              >
                 A descrição que você digitar aparecerá resumida aqui no cartão da trilha.
               </p>
 
-              <div class="progress ui-box-129" >
+              <div class="progress ui-box-129">
                 <div class="progress__meta">
                   <span>Progresso do Estudante</span>
                   <span class="progress__pct progress__pct--ok">0% (Início)</span>
                 </div>
                 <div class="progress__bar">
-                  <div class="progress__fill ui-box-130" ></div>
+                  <div class="progress__fill ui-box-130"></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="surface-card ui-box-122" >
-          <div  class="ui-box-131">
+        <div class="surface-card ui-box-122">
+          <div class="ui-box-131">
             @svg('lucide:lightbulb', {
               width: 18,
               height: 18,
               class: 'ui-box-113',
             })
-            <h3 class="display-font ui-box-132" >
-              Boas Práticas de Aprendizado
-            </h3>
+            <h3 class="display-font ui-box-132">Boas Práticas de Aprendizado</h3>
           </div>
 
           <ul class="tips-list">

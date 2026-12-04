@@ -72,13 +72,9 @@
         x-transition.opacity.duration.200ms
         style="position: fixed; bottom: 24px; right: 24px; z-index: 90; max-width: 360px; width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--primary); border-left: 4px solid var(--primary); border-radius: var(--r-lg); box-shadow: var(--shadow-md); padding: 14px 16px;"
       >
-        <div
-          
-         class="ui-box-2">
-          <div  class="ui-box-3">
-            <div
-              
-             class="ui-box-4">
+        <div class="ui-box-2">
+          <div class="ui-box-3">
+            <div class="ui-box-4">
               @svg('lucide:bell-ring', {
                 width: 15,
                 height: 15,
@@ -86,25 +82,17 @@
               })
               <span x-text="toast?.title"></span>
             </div>
-            <p
-              
-              x-text="toast?.message"
-             class="ui-box-5"></p>
+            <p x-text="toast?.message" class="ui-box-5"></p>
             <template x-if="toast?.link">
-              <a
-                :href="toast.link"
-                
-               class="ui-box-6">
-                Ver agora →
-              </a>
+              <a :href="toast.link" class="ui-box-6">Ver agora →</a>
             </template>
           </div>
           <button
             type="button"
             x-on:click="toast = null"
-            
             aria-label="Fechar aviso"
-           class="ui-box-7">
+            class="ui-box-7"
+          >
             @svg('lucide:x', { width: 15, height: 15 })
           </button>
         </div>

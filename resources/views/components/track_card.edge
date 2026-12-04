@@ -51,14 +51,12 @@
     @if(track.description)
       <p class="track-card__desc">{{ track.description }}</p>
     @else
-      <p class="track-card__desc ui-box-33" >
+      <p class="track-card__desc ui-box-33">
         Trilha organizada com videoaulas do YouTube e acompanhamento de progresso individual.
       </p>
     @end
     @if(track.isLocked)
-      <div
-        
-       class="ui-box-34">
+      <div class="ui-box-34">
         @svg('lucide:key-round', { width: 14, height: 14 })
         @if(track.memberStatus === 'pending')
           <span>Solicitação enviada — aguardando aprovação do dono</span>
@@ -69,27 +67,33 @@
         @end
       </div>
     @else
-      <div class="progress ui-box-35" >
+      <div class="progress ui-box-35">
         <div class="progress__meta {{ isComplete ? 'progress__meta--ok' : '' }}">
           @if(isComplete)
-            <span  class="ui-box-36">
+            <span class="ui-box-36">
               @svg('lucide:check-check', { width: 15, height: 15 })
+              
               
               
               
               100% Concluída (
 
 
+
               {{ track.completedLessons }}
+              
               
               
                de
 
 
+
               {{ track.totalLessons }}
               
               
+              
                aulas)
+
 
 
 
@@ -157,18 +161,12 @@
           onsubmit:
             "return confirm('Tem certeza que deseja excluir esta trilha e todas as suas aulas?');",
         })
-          <button
-            type="submit"
-            class="iconbtn ui-box-37"
-            
-            title="Excluir trilha" >
+          <button type="submit" class="iconbtn ui-box-37" title="Excluir trilha">
             @svg('lucide:trash-2', { width: 15, height: 15 })
           </button>
         @end
       @else
-        <span class="mono ui-box-23" >
-          {{ track.authorName || 'Comunidade' }}
-        </span>
+        <span class="mono ui-box-23">{{ track.authorName || 'Comunidade' }}</span>
       @end
     </div>
   </div>

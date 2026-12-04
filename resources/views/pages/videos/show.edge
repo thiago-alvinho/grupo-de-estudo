@@ -1,9 +1,7 @@
 @layouts.app({ title: lesson.title })
-  <div  class="ui-box-112">
+  <div class="ui-box-112">
     {{-- Back breadcrumb --}}
-    <div
-      
-     class="ui-box-266">
+    <div class="ui-box-266">
       @link({ route: 'videos.index', class: 'back-link' })
         @svg('lucide:arrow-left', { width: 15, height: 15 })
         <span>Voltar para Catálogo de Vídeos</span>
@@ -19,29 +17,26 @@
       @end
     </div>
     {{-- Main 2-column Layout --}}
-    <div  class="ui-box-267">
+    <div class="ui-box-267">
       {{-- Video Player Column --}}
-      <div  class="ui-box-268">
+      <div class="ui-box-268">
         {{-- 16:9 Video Embed Card --}}
-        <div
-          class="player-card ui-box-269" >
-          <div  class="ui-box-270">
+        <div class="player-card ui-box-269">
+          <div class="ui-box-270">
             <iframe
               src="https://www.youtube-nocookie.com/embed/{{ lesson.youtubeVideoId }}?rel=0"
               title="{{ lesson.title }}"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
-              
-             class="ui-box-271"></iframe>
+              class="ui-box-271"
+            ></iframe>
           </div>
         </div>
         {{-- Video Metadata Header --}}
-        <div class="panel ui-box-196" >
-          <div
-            
-           class="ui-box-272">
-            <div  class="ui-box-11">
+        <div class="panel ui-box-196">
+          <div class="ui-box-272">
+            <div class="ui-box-11">
               <span class="badge badge--primary">Videoaula</span>
               <span class="badge">
                 @if(track.isPublic)
@@ -54,7 +49,7 @@
               </span>
             </div>
 
-            <div  class="ui-box-11">
+            <div class="ui-box-11">
               <a
                 href="{{ lesson.youtubeUrl }}"
                 target="_blank"
@@ -86,14 +81,9 @@
             </div>
           </div>
 
-          <h1
-            class="display-font ui-box-273" >
-            {{ lesson.title }}
-          </h1>
+          <h1 class="display-font ui-box-273">{{ lesson.title }}</h1>
 
-          <div
-            
-           class="ui-box-274">
+          <div class="ui-box-274">
             <span>Trilha: <strong>{{ track.title }}</strong></span>
             <span>•</span>
             <span>
@@ -104,15 +94,11 @@
         </div>
       </div>
       {{-- Sidebar: Other lessons from this track --}}
-      <aside  class="ui-box-268">
-        <div class="panel ui-box-126" >
-          <h3 class="display-font ui-box-275" >
-            Aulas da mesma trilha
-          </h3>
+      <aside class="ui-box-268">
+        <div class="panel ui-box-126">
+          <h3 class="display-font ui-box-275">Aulas da mesma trilha</h3>
 
-          <div
-            
-           class="ui-box-276">
+          <div class="ui-box-276">
             @each((item, index) in otherLessons)
               <a
                 href="{{ route('videos.show', { uuid: item.publicId }) }}"
@@ -124,11 +110,7 @@
                 >
                   #{{ index + 1 }}
                 </span>
-                <span
-                  
-                 class="ui-box-277">
-                  {{ item.title }}
-                </span>
+                <span class="ui-box-277">{{ item.title }}</span>
                 @if(item.id === lesson.id)
                   @svg('lucide:play', {
                     width: 14,

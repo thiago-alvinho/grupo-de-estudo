@@ -80,7 +80,7 @@ export default class SearchController {
       tracksQuery.where((query) => {
         query
           .whereRaw('LOWER(title) LIKE ?', [likePattern])
-          .orWhereRaw('LOWER(COALESCE(description, \'\')) LIKE ?', [likePattern])
+          .orWhereRaw("LOWER(COALESCE(description, '')) LIKE ?", [likePattern])
           .orWhereHas('user', (userQuery) => {
             userQuery.whereRaw("LOWER(COALESCE(full_name, '')) LIKE ?", [likePattern])
           })

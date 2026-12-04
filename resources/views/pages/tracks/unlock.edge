@@ -1,14 +1,12 @@
 @layouts.app({ title: track.title })
-  <div  class="ui-box-217">
+  <div class="ui-box-217">
     @link({ route: 'tracks.index', class: 'back-link' })
       @svg('lucide:arrow-left', { width: 15, height: 15 })
       <span>Voltar para Trilhas</span>
     @end
     {{-- Track Summary Banner --}}
-    <div class="panel ui-box-218" >
-      <div
-        
-       class="ui-box-219">
+    <div class="panel ui-box-218">
+      <div class="ui-box-219">
         <span class="badge badge--primary">
           @svg('lucide:lock', { width: 12, height: 12 })
           <span>Trilha Privada Compartilhável</span>
@@ -19,18 +17,12 @@
         </span>
       </div>
 
-      <h1 class="display-font ui-box-220" >
-        {{ track.title }}
-      </h1>
+      <h1 class="display-font ui-box-220">{{ track.title }}</h1>
       @if(track.description)
-        <p  class="ui-box-221">
-          {{ track.description }}
-        </p>
+        <p class="ui-box-221">{{ track.description }}</p>
       @end
 
-      <div
-        
-       class="ui-box-222">
+      <div class="ui-box-222">
         @svg('lucide:user', { width: 14, height: 14 })
         <span>
           Criada por
@@ -39,24 +31,20 @@
       </div>
     </div>
     {{-- Dual Access Options: Password OR Request Access --}}
-    <div
-      
-     class="ui-box-223">
+    <div class="ui-box-223">
       {{-- Option 1: Unlock with Password --}}
-      <div class="panel ui-box-224" >
-        <div  class="ui-box-16">
-          <div
-            
-           class="ui-box-225">
+      <div class="panel ui-box-224">
+        <div class="ui-box-16">
+          <div class="ui-box-225">
             @svg('lucide:key-round', { width: 18, height: 18 })
           </div>
           <div>
-            <h2  class="ui-box-226">Entrar com Senha</h2>
-            <p  class="ui-box-169">Acesso imediato</p>
+            <h2 class="ui-box-226">Entrar com Senha</h2>
+            <p class="ui-box-169">Acesso imediato</p>
           </div>
         </div>
         @if(hasPassword)
-          <p  class="ui-box-165">
+          <p class="ui-box-165">
             Se o criador desta trilha compartilhou a senha com você, digite abaixo para liberar o conteúdo na hora:
           </p>
           @form({
@@ -76,45 +64,39 @@
                 required
               />
             </div>
-            <button type="submit" class="btn btn--primary ui-box-27" >
+            <button type="submit" class="btn btn--primary ui-box-27">
               @svg('lucide:unlock', { width: 15, height: 15 })
               <span>Desbloquear Trilha</span>
             </button>
           @end
         @else
-          <p  class="ui-box-227">
+          <p class="ui-box-227">
             O dono desta trilha optou por não configurar uma senha. Utilize a opção ao lado para solicitar acesso diretamente a ele.
           </p>
         @end
       </div>
       {{-- Option 2: Request Access --}}
-      <div class="panel ui-box-224" >
-        <div  class="ui-box-16">
-          <div
-            
-           class="ui-box-228">
+      <div class="panel ui-box-224">
+        <div class="ui-box-16">
+          <div class="ui-box-228">
             @svg('lucide:user-plus', { width: 18, height: 18 })
           </div>
           <div>
-            <h2  class="ui-box-226">Solicitar Acesso</h2>
-            <p  class="ui-box-169">Aprovação pelo dono</p>
+            <h2 class="ui-box-226">Solicitar Acesso</h2>
+            <p class="ui-box-169">Aprovação pelo dono</p>
           </div>
         </div>
         @if(membership && membership.status === 'pending')
-          <div
-            
-           class="ui-box-229">
+          <div class="ui-box-229">
             <strong>Solicitação enviada!</strong>
-            <p  class="ui-box-230">
+            <p class="ui-box-230">
               O dono da trilha já foi notificado. Assim que ele aprovar, você receberá uma notificação e poderá assistir às aulas.
             </p>
           </div>
         @elseif(membership && membership.status === 'rejected')
-          <div
-            
-           class="ui-box-231">
+          <div class="ui-box-231">
             <strong>Solicitação recusada</strong>
-            <p  class="ui-box-230">
+            <p class="ui-box-230">
               Sua solicitação anterior não foi aprovada. Você pode tentar novamente ou usar a senha, caso possua.
             </p>
           </div>
@@ -124,13 +106,13 @@
             method: 'POST',
             class: 'ui-box-216',
           })
-            <button type="submit" class="btn btn--secondary ui-box-27" >
+            <button type="submit" class="btn btn--secondary ui-box-27">
               @svg('lucide:send', { width: 15, height: 15 })
               <span>Solicitar Novamente</span>
             </button>
           @end
         @else
-          <p  class="ui-box-165">
+          <p class="ui-box-165">
             Não tem a senha? Envie uma solicitação de acesso. O dono receberá o pedido em tempo real e uma notificação.
           </p>
           @form({
@@ -139,7 +121,7 @@
             method: 'POST',
             class: 'ui-box-216',
           })
-            <button type="submit" class="btn btn--secondary ui-box-27" >
+            <button type="submit" class="btn btn--secondary ui-box-27">
               @svg('lucide:send', { width: 15, height: 15 })
               <span>Solicitar Acesso ao Dono</span>
             </button>

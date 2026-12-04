@@ -1,6 +1,11 @@
 @layouts.app({ title: profileUser.fullName || 'Perfil' })
-  @let(displayName = profileUser.fullName || (profileUser.isAdmin ? 'Administrador' : 'Estudante'))
-  @let(initialModal = flashMessages.has('errors.fullName') ? 'name' : flashMessages.has('errors.status') ? 'status' : '')
+  @let(displayName =
+    profileUser.fullName || (profileUser.isAdmin ? 'Administrador' : 'Estudante'))
+  @let(initialModal = flashMessages.has('errors.fullName')
+    ? 'name'
+    : flashMessages.has('errors.status')
+      ? 'status'
+      : '')
 
   <div class="ui-box-38">
     <div
@@ -24,7 +29,6 @@
                 <span>{{ profileUser.initials }}</span>
               @end
             </div>
-
             @if(isOwnProfile)
               <button
                 type="button"
@@ -69,7 +73,11 @@
                 <p class="profile-hero__status">{{ profileUser.status }}</p>
               @else
                 <p class="profile-hero__status profile-hero__status--empty">
-                  {{ isOwnProfile ? 'Nenhum status definido.' : 'Nenhum status definido.' }}
+                  {{
+                    isOwnProfile
+                      ? 'Nenhum status definido.'
+                      : 'Nenhum status definido.'
+                  }}
                 </p>
               @end
               @if(isOwnProfile)
@@ -88,13 +96,13 @@
             <div class="profile-hero__stats">
               <span>
                 @svg('lucide:book-open', { width: 14, height: 14 })
-                {{ totalTracks }} {{ totalTracks === 1 ? 'trilha visível' : 'trilhas visíveis' }}
+                {{ totalTracks }}
+                {{ totalTracks === 1 ? 'trilha visível' : 'trilhas visíveis' }}
               </span>
             </div>
           </div>
         </div>
       </section>
-
       @if(isOwnProfile)
         <div
           class="flash-overlay"
@@ -111,11 +119,11 @@
                 class="profile-modal-card__title"
                 x-text="
                   editField === 'name'
-                    ? 'Alterar nome de exibição'
-                    : editField === 'status'
-                      ? 'Alterar status'
-                      : 'Alterar foto de perfil'
-                "
+                  ? 'Alterar nome de exibição'
+                  : editField === 'status'
+                  ? 'Alterar status'
+                  : 'Alterar foto de perfil'
+                  "
               ></h2>
               <button
                 type="button"
@@ -135,7 +143,11 @@
               x-on:submit.prevent="submitForm($event)"
             >
               {{ csrfField() }}
-              <input type="hidden" name="removeAvatar" x-bind:value="removeAvatarFlag ? 'true' : ''" />
+              <input
+                type="hidden"
+                name="removeAvatar"
+                x-bind:value="removeAvatarFlag ? 'true' : ''"
+              />
 
               <template x-if="editField === 'name'">
                 <div class="field">
@@ -191,6 +203,7 @@
                         class="profile-avatar-preview"
                       />
                     @end
+
                     <div class="profile-modal-input profile-file-picker">
                       <input
                         id="profile-avatar"
@@ -201,7 +214,10 @@
                         class="profile-file-input-hidden"
                         x-on:change="onFileChange($event)"
                       />
-                      <label for="profile-avatar" class="btn btn--secondary btn--sm profile-file-picker__btn">
+                      <label
+                        for="profile-avatar"
+                        class="btn btn--secondary btn--sm profile-file-picker__btn"
+                      >
                         @svg('lucide:image', { width: 14, height: 14 })
                         <span>Escolher foto</span>
                       </label>
@@ -244,7 +260,9 @@
                         />
                         @svg('lucide:zoom-in', { width: 15, height: 15 })
                       </div>
-                      <p class="profile-cropper__hint">Arraste a foto para enquadrar e ajuste o zoom.</p>
+                      <p class="profile-cropper__hint">
+                        Arraste a foto para enquadrar e ajuste o zoom.
+                      </p>
                     </div>
                   </template>
                 </div>
@@ -262,12 +280,9 @@
                     <span>Apagar foto</span>
                   </button>
                 @end
+
                 <div class="profile-modal-card__actions-right">
-                  <button
-                    type="button"
-                    class="btn btn--secondary btn--sm"
-                    x-on:click="closeEdit()"
-                  >
+                  <button type="button" class="btn btn--secondary btn--sm" x-on:click="closeEdit()">
                     Cancelar
                   </button>
                   <button type="submit" class="btn btn--primary btn--sm">
@@ -289,7 +304,6 @@
         </h2>
         <span class="badge">{{ totalTracks }}</span>
       </div>
-
       @if(tracks.length > 0)
         <div class="tracks-grid">
           @each(track in tracks)
@@ -304,9 +318,11 @@
           </div>
           <h3 class="empty-state__title">Nenhuma trilha disponível</h3>
           <p class="empty-state__sub">
-            {{ isOwnProfile
-              ? 'Você ainda não criou nenhuma trilha de estudo.'
-              : 'Este usuário ainda não possui trilhas públicas ou compartilhadas com você.' }}
+            {{
+              isOwnProfile
+                ? 'Você ainda não criou nenhuma trilha de estudo.'
+                : 'Este usuário ainda não possui trilhas públicas ou compartilhadas com você.'
+            }}
           </p>
         </div>
       @end

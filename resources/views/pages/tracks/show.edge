@@ -8,17 +8,14 @@
 })
   {{-- SUB-NAV & TRACK TITLE BANNER --}}
   <div class="track-banner" x-data="{ showOwnerLeaveModal: false, showMemberLeaveModal: false }">
-    <div  class="ui-box-149">
+    <div class="ui-box-149">
       @link({ route: 'tracks.index', class: 'back-link' })
         @svg('lucide:arrow-left', { width: 15, height: 15 })
         <span>Voltar para Trilhas</span>
       @end
 
-      <div  class="ui-box-144">
-        <h1
-          class="display-font ui-box-150" >
-          {{ track.title }}
-        </h1>
+      <div class="ui-box-144">
+        <h1 class="display-font ui-box-150">{{ track.title }}</h1>
 
         <span class="badge">
           @if(track.isPublic)
@@ -36,12 +33,10 @@
         </span>
       </div>
       @if(track.description)
-        <p  class="ui-box-151">
-          {{ track.description }}
-        </p>
+        <p class="ui-box-151">{{ track.description }}</p>
       @end
     </div>
-    <div  class="ui-box-152">
+    <div class="ui-box-152">
       @if(canManage)
         @link({
           route: 'tracks.edit',
@@ -65,8 +60,8 @@
         <button
           type="button"
           class="btn btn--secondary btn--sm ui-box-37"
-          
-          x-on:click="showMemberLeaveModal = true" >
+          x-on:click="showMemberLeaveModal = true"
+        >
           @svg('lucide:log-out', { width: 14, height: 14 })
           <span>Sair da Trilha</span>
         </button>
@@ -92,49 +87,36 @@
           x-show="showMemberLeaveModal"
           x-cloak
           x-on:keydown.escape.window="showMemberLeaveModal = false"
-          
-         class="ui-box-153">
-          <div
-            class="surface-card ui-box-154"
-            
-            x-on:click.outside="showMemberLeaveModal = false" >
-            <div
-              
-             class="ui-box-155">
-              <div  class="ui-box-156">
-                <span
-                  
-                 class="ui-box-157">
+          class="ui-box-153"
+        >
+          <div class="surface-card ui-box-154" x-on:click.outside="showMemberLeaveModal = false">
+            <div class="ui-box-155">
+              <div class="ui-box-156">
+                <span class="ui-box-157">
                   @svg('lucide:log-out', { width: 18, height: 18 })
                 </span>
                 <div>
-                  <h3 class="display-font ui-box-158" >
-                    Sair da Trilha
-                  </h3>
-                  <p  class="ui-box-159">
-                    {{ track.title }}
-                  </p>
+                  <h3 class="display-font ui-box-158">Sair da Trilha</h3>
+                  <p class="ui-box-159">{{ track.title }}</p>
                 </div>
               </div>
               <button
                 type="button"
                 class="btn btn--secondary btn--sm ui-box-160"
-                
                 x-on:click="showMemberLeaveModal = false"
-                aria-label="Fechar" >
+                aria-label="Fechar"
+              >
                 @svg('lucide:x', { width: 14, height: 14 })
               </button>
             </div>
 
-            <p  class="ui-box-161">
+            <p class="ui-box-161">
               Tem certeza que deseja sair da trilha
               <strong>{{ track.title }}</strong>? Ela será removida do seu painel
               <strong>Minhas Trilhas</strong>.
             </p>
 
-            <div
-              
-             class="ui-box-162">
+            <div class="ui-box-162">
               <button
                 type="button"
                 class="btn btn--secondary btn--sm"
@@ -164,53 +146,38 @@
           x-show="showOwnerLeaveModal"
           x-cloak
           x-on:keydown.escape.window="showOwnerLeaveModal = false"
-          
-         class="ui-box-153">
-          <div
-            class="surface-card ui-box-163"
-            
-            x-on:click.outside="showOwnerLeaveModal = false" >
-            <div
-              
-             class="ui-box-155">
-              <div  class="ui-box-16">
-                <span
-                  
-                 class="ui-box-164">
+          class="ui-box-153"
+        >
+          <div class="surface-card ui-box-163" x-on:click.outside="showOwnerLeaveModal = false">
+            <div class="ui-box-155">
+              <div class="ui-box-16">
+                <span class="ui-box-164">
                   @svg('lucide:alert-triangle', { width: 18, height: 18 })
                 </span>
                 <div>
-                  <h3 class="display-font ui-box-158" >
-                    Sair da Trilha
-                  </h3>
-                  <p  class="ui-box-159">
-                    Você é o dono atual desta trilha.
-                  </p>
+                  <h3 class="display-font ui-box-158">Sair da Trilha</h3>
+                  <p class="ui-box-159">Você é o dono atual desta trilha.</p>
                 </div>
               </div>
               <button
                 type="button"
                 class="btn btn--secondary btn--sm ui-box-160"
-                
                 x-on:click="showOwnerLeaveModal = false"
-                aria-label="Fechar" >
+                aria-label="Fechar"
+              >
                 @svg('lucide:x', { width: 14, height: 14 })
               </button>
             </div>
 
-            <p  class="ui-box-165">
+            <p class="ui-box-165">
               Para sair desta trilha, você precisa primeiro
               <strong>passar a posse para outro usuário</strong>
               ou
               <strong>excluir a trilha</strong>.
             </p>
 
-            <div
-              
-             class="ui-box-166">
-              <span
-                
-               class="ui-box-167">
+            <div class="ui-box-166">
+              <span class="ui-box-167">
                 @svg('lucide:user-check', {
                   width: 15,
                   height: 15,
@@ -237,30 +204,22 @@
                       </option>
                     @end
                   </select>
-                  <button
-                    type="submit"
-                    class="btn btn--primary btn--sm ui-box-168" >
+                  <button type="submit" class="btn btn--primary btn--sm ui-box-168">
                     @svg('lucide:arrow-right-left', { width: 14, height: 14 })
                     <span>Transferir Posse e Sair</span>
                   </button>
                 @end
               @else
-                <p  class="ui-box-169">
+                <p class="ui-box-169">
                   Não há outros usuários cadastrados na plataforma para receber a posse no momento.
                 </p>
               @end
             </div>
 
-            <div
-              
-             class="ui-box-170">
+            <div class="ui-box-170">
               <div>
-                <div  class="ui-box-171">
-                  2. Excluir a trilha
-                </div>
-                <div  class="ui-box-20">
-                  Remove permanentemente a trilha e suas aulas.
-                </div>
+                <div class="ui-box-171">2. Excluir a trilha</div>
+                <div class="ui-box-20">Remove permanentemente a trilha e suas aulas.</div>
               </div>
               @form({
                 route: 'tracks.destroy',
@@ -281,11 +240,8 @@
   </div>
   {{-- PENDING ACCESS REQUESTS BANNER (Visible immediately at the top for track owner) --}}
   @if(canManage && !track.isPublic && pendingMembers && pendingMembers.length > 0)
-    <div
-      class="panel ui-box-172" >
-      <div
-        
-       class="ui-box-173">
+    <div class="panel ui-box-172">
+      <div class="ui-box-173">
         @svg('lucide:user-plus', {
           width: 17,
           height: 17,
@@ -301,27 +257,21 @@
         </span>
       </div>
 
-      <div  class="ui-box-149">
+      <div class="ui-box-149">
         @each(pm in pendingMembers)
-          <div
-            
-           class="ui-box-174">
-            <div  class="ui-box-16">
-              <span class="user-pill__avatar ui-box-175" >
-                {{ pm.user?.initials || 'U' }}
-              </span>
+          <div class="ui-box-174">
+            <div class="ui-box-16">
+              <span class="user-pill__avatar ui-box-175">{{ pm.user?.initials || 'U' }}</span>
               <div>
-                <div  class="ui-box-176">
-                  {{ pm.user?.fullName || pm.user?.email }}
-                </div>
-                <div  class="ui-box-20">
+                <div class="ui-box-176">{{ pm.user?.fullName || pm.user?.email }}</div>
+                <div class="ui-box-20">
                   Solicitou acesso a esta trilha privada •
                   {{ pm.user?.email }}
                 </div>
               </div>
             </div>
 
-            <div  class="ui-box-11">
+            <div class="ui-box-11">
               @form({
                 route: 'tracks.members.approve',
                 routeParams: { uuid: track.publicId, memberId: pm.id },
@@ -367,8 +317,8 @@
         </div>
         {{-- Lesson Control & Status Bar --}}
         <div class="lesson-control-bar">
-          <div  class="ui-box-177">
-            <div  class="ui-box-11">
+          <div class="ui-box-177">
+            <div class="ui-box-11">
               <span class="badge badge--primary">
                 Aula
                 {{ activeLesson.number }}
@@ -376,14 +326,13 @@
                 {{ totalLessons }}
               </span>
             </div>
-            <h2
-              class="display-font ui-box-178" >
+            <h2 class="display-font ui-box-178">
               {{ String(activeLesson.number).padStart(2, '0') }}.
               {{ activeLesson.title }}
             </h2>
           </div>
 
-          <div  class="ui-box-144">
+          <div class="ui-box-144">
             <a
               href="{{ activeLesson.youtubeUrl }}"
               target="_blank"
@@ -494,27 +443,13 @@
           </div>
 
           <div class="notes-body">
-            <div
-              
-             class="ui-box-106">
-              <label
-                class="field__label ui-box-179"
-                for="personal-note" >
+            <div class="ui-box-106">
+              <label class="field__label ui-box-179" for="personal-note">
                 Caderno de Anotações —
                 {{ activeLesson.title }}
               </label>
-              <span
-                class="mono ui-box-62"
-                
-                x-show="saving"
-                x-cloak >
-                Salvando...
-              </span>
-              <span
-                class="mono ui-box-180"
-                
-                x-show="savedAt && !saving"
-                x-cloak >
+              <span class="mono ui-box-62" x-show="saving" x-cloak>Salvando...</span>
+              <span class="mono ui-box-180" x-show="savedAt && !saving" x-cloak>
                 ✓ Salvo na nuvem às
                 <span x-text="savedAt"></span>
               </span>
@@ -529,11 +464,8 @@
               x-on:input.debounce.800ms="saveNote()"
             ></textarea>
 
-            <div
-              
-             class="ui-box-181">
-              <span
-                class="mono ui-box-182" >
+            <div class="ui-box-181">
+              <span class="mono ui-box-182">
                 @svg('lucide:cloud-check', {
                   width: 14,
                   height: 14,
@@ -542,7 +474,9 @@
                 
                 
                 
+                
                 Sincronizado automaticamente na sua conta
+
 
 
 
@@ -581,27 +515,18 @@
       @end
     </div>
     {{-- RIGHT COLUMN: Playlist & Progress + Add New Lesson --}}
-    <aside
-      
-      x-data="{ playlistFilter: 'all' }"
-     class="ui-box-112">
+    <aside x-data="{ playlistFilter: 'all' }" class="ui-box-112">
       {{-- CARD 1: PLAYLIST & TRACK PROGRESS --}}
       <div class="playlist-box">
         <div class="playlist-box__head">
-          <div  class="ui-box-183">
-            <h3 class="display-font ui-box-184" >
-              Conteúdo da Trilha
-            </h3>
-            <span class="mono ui-box-185" >
-              {{ completedLessons }}
-              /
-              {{ totalLessons }}
-            </span>
+          <div class="ui-box-183">
+            <h3 class="display-font ui-box-184">Conteúdo da Trilha</h3>
+            <span class="mono ui-box-185">{{ completedLessons }} / {{ totalLessons }}</span>
           </div>
 
           <div class="progress">
             <div class="progress__meta">
-              <span  class="ui-box-76">Progresso total</span>
+              <span class="ui-box-76">Progresso total</span>
               <span class="progress__pct progress__pct--ok">{{ progressPercent }}% Concluído</span>
             </div>
             <div class="progress__bar">
@@ -609,29 +534,29 @@
             </div>
           </div>
           @if(lessons.length > 0)
-            <div class="filter-pills ui-box-186" >
+            <div class="filter-pills ui-box-186">
               <button
                 type="button"
                 class="filter-pill ui-box-187"
-                
                 x-bind:class="playlistFilter === 'all' ? 'filter-pill--active' : ''"
-                x-on:click="playlistFilter = 'all'" >
+                x-on:click="playlistFilter = 'all'"
+              >
                 Todas ({{ totalLessons }})
               </button>
               <button
                 type="button"
                 class="filter-pill ui-box-187"
-                
                 x-bind:class="playlistFilter === 'pending' ? 'filter-pill--active' : ''"
-                x-on:click="playlistFilter = 'pending'" >
+                x-on:click="playlistFilter = 'pending'"
+              >
                 Pendentes ({{ pendingCount }})
               </button>
               <button
                 type="button"
                 class="filter-pill ui-box-187"
-                
                 x-bind:class="playlistFilter === 'completed' ? 'filter-pill--active' : ''"
-                x-on:click="playlistFilter = 'completed'" >
+                x-on:click="playlistFilter = 'completed'"
+              >
                 Concluídas ({{ completedLessons }})
               </button>
             </div>
@@ -702,9 +627,9 @@
                       <button
                         type="button"
                         class="iconbtn ui-box-188"
-                        
                         title="Editar aula"
-                        x-on:click="editing = !editing" >
+                        x-on:click="editing = !editing"
+                      >
                         @svg('lucide:pencil', { width: 13, height: 13 })
                       </button>
                       @form({
@@ -712,11 +637,7 @@
                         routeParams: { trackUuid: track.publicId, uuid: lesson.publicId },
                         onsubmit: "return confirm('Remover este vídeo da trilha?');",
                       })
-                        <button
-                          type="submit"
-                          class="iconbtn ui-box-189"
-                          
-                          title="Remover aula" >
+                        <button type="submit" class="iconbtn ui-box-189" title="Remover aula">
                           @svg('lucide:trash-2', { width: 13, height: 13 })
                         </button>
                       @end
@@ -730,7 +651,7 @@
                       route: 'lessons.update',
                       routeParams: { trackUuid: track.publicId, uuid: lesson.publicId },
                     })
-                      <div  class="ui-box-148">
+                      <div class="ui-box-148">
                         <div class="field">
                           <label class="field__label" for="edit_title_{{ lesson.id }}">
                             Título da aula
@@ -757,7 +678,7 @@
                             required
                           />
                         </div>
-                        <div  class="ui-box-190">
+                        <div class="ui-box-190">
                           <button
                             type="button"
                             class="btn btn--secondary btn--sm"
@@ -778,27 +699,20 @@
           <div class="playlist-box__foot">
             <span>
               Aulas pendentes:
-              <strong class="mono ui-box-137" >{{ pendingCount }}</strong>
+              <strong class="mono ui-box-137">{{ pendingCount }}</strong>
               de
               {{ totalLessons }}
             </span>
           </div>
         @else
-          <div
-            
-           class="ui-box-191">
-            Esta trilha ainda não possui videoaulas cadastradas.
-          </div>
+          <div class="ui-box-191">Esta trilha ainda não possui videoaulas cadastradas.</div>
         @end
       </div>
       {{-- CARD 2: ADICIONAR NOVA VIDEOAULA (Only for Owner or Admin) --}}
       @if(canManage)
-        <div class="surface-card ui-box-192" >
-          <div
-            
-           class="ui-box-193">
-            <h3
-              class="display-font ui-box-194" >
+        <div class="surface-card ui-box-192">
+          <div class="ui-box-193">
+            <h3 class="display-font ui-box-194">
               @svg('lucide:youtube', {
                 width: 19,
                 height: 19,
@@ -806,9 +720,7 @@
               })
               <span>Adicionar Nova Videoaula</span>
             </h3>
-            <span class="mono ui-box-195" >
-              YOUTUBE
-            </span>
+            <span class="mono ui-box-195">YOUTUBE</span>
           </div>
           @form({
             route: 'lessons.store',
@@ -817,7 +729,7 @@
             'x-data': '{ submitting: false }',
             'x-on:submit': 'submitting = true',
           })
-            <div  class="ui-box-135">
+            <div class="ui-box-135">
               @field.root({ name: 'title' })
                 @!field.label({ text: 'Título da aula' })
                 @!input.control({
@@ -861,7 +773,6 @@
         <div
           id="access-requests"
           class="surface-card ui-box-196"
-          
           x-data="{
             liveRequests: []
             }"
@@ -873,11 +784,8 @@
             }
             "
         >
-          <div
-            
-           class="ui-box-106">
-            <h3
-              class="display-font ui-box-197" >
+          <div class="ui-box-106">
+            <h3 class="display-font ui-box-197">
               @svg('lucide:users', {
                 width: 17,
                 height: 17,
@@ -886,7 +794,7 @@
               <span>Acesso à Trilha Privada</span>
             </h3>
             @if(track.accessPassword)
-              <span class="badge badge--ok ui-box-28" >
+              <span class="badge badge--ok ui-box-28">
                 @svg('lucide:key-round', { width: 11, height: 11 })
                 <span>Com Senha</span>
               </span>
@@ -894,25 +802,15 @@
           </div>
           {{-- Real-time incoming requests --}}
           <template x-if="liveRequests.length > 0">
-            <div  class="ui-box-149">
-              <span  class="ui-box-198">
-                Novas solicitações (Tempo Real):
-              </span>
+            <div class="ui-box-149">
+              <span class="ui-box-198">Novas solicitações (Tempo Real):</span>
               <template x-for="req in liveRequests" :key="req.id">
-                <div
-                  
-                 class="ui-box-199">
-                  <div  class="ui-box-200">
-                    <div
-                      
-                      x-text="req.userName"
-                     class="ui-box-19"></div>
-                    <div
-                      
-                      x-text="req.userEmail"
-                     class="ui-box-62"></div>
+                <div class="ui-box-199">
+                  <div class="ui-box-200">
+                    <div x-text="req.userName" class="ui-box-19"></div>
+                    <div x-text="req.userEmail" class="ui-box-62"></div>
                   </div>
-                  <div  class="ui-box-201">
+                  <div class="ui-box-201">
                     <form
                       :action="'/tracks/{{ track.publicId }}/members/' + req.id + '/approve'"
                       method="POST"
@@ -938,27 +836,15 @@
           </template>
           {{-- Server-rendered Pending Requests --}}
           @if(pendingMembers && pendingMembers.length > 0)
-            <div  class="ui-box-149">
-              <span  class="ui-box-202">
-                Solicitações Pendentes ({{ pendingMembers.length }}):
-              </span>
+            <div class="ui-box-149">
+              <span class="ui-box-202">Solicitações Pendentes ({{ pendingMembers.length }}):</span>
               @each(pm in pendingMembers)
-                <div
-                  
-                 class="ui-box-203">
-                  <div  class="ui-box-200">
-                    <div
-                      
-                     class="ui-box-204">
-                      {{ pm.user?.fullName || pm.user?.email }}
-                    </div>
-                    <div
-                      
-                     class="ui-box-205">
-                      {{ pm.user?.email }}
-                    </div>
+                <div class="ui-box-203">
+                  <div class="ui-box-200">
+                    <div class="ui-box-204">{{ pm.user?.fullName || pm.user?.email }}</div>
+                    <div class="ui-box-205">{{ pm.user?.email }}</div>
                   </div>
-                  <div  class="ui-box-206">
+                  <div class="ui-box-206">
                     @form({
                       route: 'tracks.members.approve',
                       routeParams: { uuid: track.publicId, memberId: pm.id },
@@ -982,30 +868,17 @@
               @end
             </div>
           @else
-            <p
-              
-              x-show="liveRequests.length === 0"
-             class="ui-box-169">
+            <p x-show="liveRequests.length === 0" class="ui-box-169">
               Nenhuma solicitação pendente no momento.
             </p>
           @end
           {{-- Approved Members --}}
           @if(approvedMembers && approvedMembers.length > 0)
-            <div
-              
-             class="ui-box-207">
-              <span  class="ui-box-208">
-                Membros com Acesso ({{ approvedMembers.length }}):
-              </span>
+            <div class="ui-box-207">
+              <span class="ui-box-208">Membros com Acesso ({{ approvedMembers.length }}):</span>
               @each(am in approvedMembers)
-                <div
-                  
-                 class="ui-box-209">
-                  <span
-                    
-                   class="ui-box-210">
-                    {{ am.user?.fullName || am.user?.email }}
-                  </span>
+                <div class="ui-box-209">
+                  <span class="ui-box-210">{{ am.user?.fullName || am.user?.email }}</span>
                   @form({
                     route: 'tracks.members.remove',
                     routeParams: { uuid: track.publicId, memberId: am.id },
@@ -1014,8 +887,8 @@
                     <button
                       type="submit"
                       class="btn btn--secondary btn--sm ui-box-211"
-                      
-                      title="Remover acesso" >
+                      title="Remover acesso"
+                    >
                       @svg('lucide:user-x', { width: 12, height: 12 })
                     </button>
                   @end
@@ -1027,10 +900,8 @@
       @end
       {{-- CARD 4: TRANSFERIR POSSE DA TRILHA (Owner or Admin) --}}
       @if(canManage)
-        <div
-          class="surface-card ui-box-212" >
-          <h3
-            class="display-font ui-box-197" >
+        <div class="surface-card ui-box-212">
+          <h3 class="display-font ui-box-197">
             @svg('lucide:crown', {
               width: 17,
               height: 17,
@@ -1039,9 +910,9 @@
             <span>Posse da Trilha</span>
           </h3>
 
-          <p  class="ui-box-213">
+          <p class="ui-box-213">
             Dono atual:
-            <strong  class="ui-box-137">
+            <strong class="ui-box-137">
               {{ track.user?.fullName || track.user?.email }}
             </strong>. Você pode transferir a posse para outro usuário.
           </p>
@@ -1081,17 +952,13 @@
               aria-label="E-mail do novo dono da trilha"
             />
             @if(isOwner)
-              <label
-                
-               class="ui-box-214">
+              <label class="ui-box-214">
                 <input type="checkbox" name="leaveAfterTransfer" value="true" />
                 <span>Sair da trilha após transferir a posse</span>
               </label>
             @end
 
-            <button
-              type="submit"
-              class="btn btn--secondary btn--sm ui-box-168" >
+            <button type="submit" class="btn btn--secondary btn--sm ui-box-168">
               @svg('lucide:arrow-right-left', { width: 14, height: 14 })
               <span>Transferir Posse</span>
             </button>

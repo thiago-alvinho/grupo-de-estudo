@@ -1,16 +1,15 @@
 @layouts.app({ title: 'Notificações' })
-  <div  class="ui-box-88">
+  <div class="ui-box-88">
     {{-- Header --}}
     <div class="hero-greeting">
       <div>
-        <div  class="ui-box-39">
+        <div class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:bell', { width: 13, height: 13 })
             <span>Central de Avisos</span>
           </span>
           @if(unreadCount > 0)
-            <span
-              class="badge ui-box-89" >
+            <span class="badge ui-box-89">
               {{ unreadCount }}
               {{ unreadCount === 1 ? 'não lida' : 'não lidas' }}
             </span>
@@ -32,40 +31,36 @@
     </div>
     {{-- Notifications List --}}
     @if(notifications.length > 0)
-      <div  class="ui-box-90">
+      <div class="ui-box-90">
         @each(notif in notifications)
           <div
             class="panel"
             style="padding: 18px 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; border-left: 4px solid {{ notif.isRead ? 'var(--line)' : 'var(--primary)' }}; background: {{ notif.isRead ? 'var(--card)' : 'var(--surface-tint)' }}; opacity: {{ notif.isRead ? '0.82' : '1' }};"
           >
-            <div  class="ui-box-91">
+            <div class="ui-box-91">
               <div
                 style="width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: {{ notif.isRead ? 'var(--elevated)' : 'var(--primary)' }}; color: {{ notif.isRead ? 'var(--muted)' : '#fff' }};"
               >
                 @svg('lucide:bell', { width: 17, height: 17 })
               </div>
 
-              <div  class="ui-box-92">
-                <div  class="ui-box-93">
+              <div class="ui-box-92">
+                <div class="ui-box-93">
                   @if(!notif.isRead)
                     <span class="notif-dot notif-dot--inline" title="Não lida"></span>
                   @end
 
-                  <h2  class="ui-box-94">
-                    {{ notif.title }}
-                  </h2>
-                  <span class="mono ui-box-62" >
+                  <h2 class="ui-box-94">{{ notif.title }}</h2>
+                  <span class="mono ui-box-62">
                     {{ notif.createdAt.toFormat('dd/MM/yyyy HH:mm') }}
                   </span>
                 </div>
 
-                <p  class="ui-box-95">
-                  {{ notif.message }}
-                </p>
+                <p class="ui-box-95">{{ notif.message }}</p>
               </div>
             </div>
 
-            <div  class="ui-box-96">
+            <div class="ui-box-96">
               @if(!notif.isRead || notif.link)
                 @form({
                   route: 'notifications.mark_read',
@@ -94,7 +89,8 @@
                 <button
                   type="submit"
                   class="btn btn--secondary btn--sm ui-box-37"
-                  title="Excluir notificação" >
+                  title="Excluir notificação"
+                >
                   @svg('lucide:trash-2', { width: 14, height: 14 })
                 </button>
               @end
