@@ -59,7 +59,20 @@ export default class ProfilesController {
       return response.redirect().back()
     }
 
-    await ProfileService.updateProfile(user, payload, avatarFile)
+    const bannerFile = request.file('banner', {
+      size: '3mb',
+      extnames: ['jpg', 'jpeg', 'png', 'webp', 'gif'],
+    })
+
+    if (bannerFile && !bannerFile.isValid) {
+      session.flash(
+        'error',
+        'O banner deve ser uma imagem (JPG, PNG, WEBP ou GIF) de até 3MB.'
+      )
+      return response.redirect().back()
+    }
+
+    await ProfileService.updateProfile(user, payload, avatarFile, bannerFile)
 
     session.flash('success', 'Perfil atualizado com sucesso!')
     return response.redirect().toRoute('profiles.show', { uuid: user.publicId })

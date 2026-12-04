@@ -7,10 +7,27 @@
   <div
     x-data="{
       search: '',
+      searchExpanded: false,
       viewMode: 'grid',
       filterModalOpen: false,
       filterPublic: false,
       filterPrivate: false,
+      expandTracksSearch() {
+        this.searchExpanded = true
+        this.$nextTick(() => {
+          if (this.$refs.tracksSearchInput) {
+            this.$refs.tracksSearchInput.focus()
+          }
+        })
+      },
+      collapseTracksSearch() {
+        this.searchExpanded = false
+      },
+      handleTracksSearchOutside() {
+        if (!this.search.trim()) {
+          this.searchExpanded = false
+        }
+      },
       hasActiveFilter() {
         return this.filterPublic || this.filterPrivate
       },
@@ -26,7 +43,7 @@
         return true
       }
     }"
-    x-on:keydown.escape.window="filterModalOpen = false"
+    x-on:keydown.escape.window="filterModalOpen = false; if (!search.trim()) searchExpanded = false"
     class="ui-box-114"
   >
     {{-- Page Header & Greeting --}}
@@ -77,17 +94,41 @@
           {{ summary.totalTracks === 1 ? 'trilha' : 'trilhas' }}
         </span>
         <div class="tracks-search-controls">
-          <div class="tracks-inline-search">
-            <span class="tracks-inline-search__icon">
+          <div
+            class="tracks-inline-search"
+            x-bind:class="searchExpanded ? 'tracks-inline-search--expanded' : ''"
+            x-on:click.outside="handleTracksSearchOutside()"
+          >
+            <button
+              type="button"
+              class="tracks-inline-search__trigger"
+              x-on:click="searchExpanded ? $refs.tracksSearchInput.focus() : expandTracksSearch()"
+              aria-label="Abrir busca das suas trilhas"
+              title="Buscar suas trilhas"
+            >
               @svg('lucide:search', { width: 15, height: 15 })
-            </span>
+            </button>
             <input
+              x-ref="tracksSearchInput"
               type="search"
               class="tracks-inline-search__input"
               placeholder="Buscar suas trilhas..."
               x-model="search"
+              x-bind:tabindex="searchExpanded ? '0' : '-1'"
+              x-on:focus="searchExpanded = true"
               aria-label="Buscar suas trilhas"
             />
+            <button
+              type="button"
+              class="tracks-inline-search__close"
+              x-show="searchExpanded"
+              x-cloak
+              x-on:click="search = ''; collapseTracksSearch()"
+              aria-label="Fechar busca"
+              title="Fechar busca"
+            >
+              @svg('lucide:x', { width: 14, height: 14 })
+            </button>
           </div>
           <button
             type="button"

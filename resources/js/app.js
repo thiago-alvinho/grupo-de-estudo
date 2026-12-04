@@ -117,21 +117,77 @@ Alpine.data('profileEditor', function () {
     imgNaturalH: 0,
     baseScale: 1,
     removeAvatarFlag: false,
+    selectedBannerPreset: '',
+    selectedBannerFileName: '',
+    bannerPreviewSrc: '',
+    removeBannerFlag: false,
 
     init() {
       this.editField = this.$el.dataset.initialModal || ''
       this.nameText = this.$el.dataset.name || ''
       this.statusText = this.$el.dataset.status || ''
+      this.selectedBannerPreset = this.$el.dataset.bannerPreset || 'default'
     },
 
     openEdit(field) {
       this.resetAvatarSelection()
+      this.resetBannerSelection()
       this.editField = field
     },
 
     closeEdit() {
       this.resetAvatarSelection()
+      this.resetBannerSelection()
       this.editField = ''
+    },
+
+    resetBannerSelection() {
+      if (this.bannerPreviewSrc) {
+        URL.revokeObjectURL(this.bannerPreviewSrc)
+      }
+      this.bannerPreviewSrc = ''
+      this.selectedBannerFileName = ''
+      this.removeBannerFlag = false
+      this.selectedBannerPreset = this.$el.dataset.bannerPreset || 'default'
+    },
+
+    selectBannerPreset(preset) {
+      this.selectedBannerPreset = preset
+      if (this.bannerPreviewSrc) {
+        URL.revokeObjectURL(this.bannerPreviewSrc)
+      }
+      this.bannerPreviewSrc = ''
+      this.selectedBannerFileName = ''
+      const fileInput = this.$el.querySelector('#profile-banner')
+      if (fileInput) {
+        fileInput.value = ''
+      }
+    },
+
+    onBannerFileChange(event) {
+      const file = event.target.files?.[0]
+      if (!file) {
+        this.resetBannerSelection()
+        return
+      }
+      this.selectedBannerFileName = file.name
+      this.selectedBannerPreset = ''
+      if (this.bannerPreviewSrc) {
+        URL.revokeObjectURL(this.bannerPreviewSrc)
+      }
+      this.bannerPreviewSrc = URL.createObjectURL(file)
+    },
+
+    resetBannerToDefault(form) {
+      const fileInput = form.querySelector('#profile-banner')
+      if (fileInput) {
+        fileInput.value = ''
+      }
+      this.selectedBannerPreset = ''
+      this.removeBannerFlag = true
+      this.$nextTick(() => {
+        form.submit()
+      })
     },
 
     resetAvatarSelection() {

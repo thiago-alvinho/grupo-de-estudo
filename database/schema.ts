@@ -126,10 +126,12 @@ export class StudyTrackSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['avatarUrl', 'createdAt', 'email', 'fullName', 'id', 'password', 'publicId', 'role', 'status', 'updatedAt'] as const
+  static $columns = ['avatarUrl', 'bannerUrl', 'createdAt', 'email', 'fullName', 'id', 'password', 'publicId', 'role', 'status', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarUrl: string | null
+  @column()
+  declare bannerUrl: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

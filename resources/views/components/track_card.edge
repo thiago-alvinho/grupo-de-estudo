@@ -18,28 +18,39 @@
   <div class="track-card__accent {{ isComplete ? 'track-card__accent--ok' : '' }}"></div>
 
   <div>
-    <div class="track-card__badges">
-      <span class="badge">
-        @if(track.isPublic)
-          @svg('lucide:globe', { width: 12, height: 12 })
-          <span>Pública</span>
-        @else
-          @svg('lucide:lock', { width: 12, height: 12 })
-          <span>Privada</span>
-        @end
-      </span>
-      <span class="badge {{ isComplete ? 'badge--ok' : 'badge--primary' }}">
-        @if(isComplete)
-          @svg('lucide:check-circle-2', { width: 12, height: 12 })
-        @else
-          @svg('lucide:play-circle', { width: 12, height: 12 })
-        @end
-
-        <span>
-          {{ track.totalLessons }}
-          {{ track.totalLessons === 1 ? 'videoaula' : 'videoaulas' }}
+    <div class="track-card__cover {{ track.coverVideoId ? '' : 'track-card__cover--fallback' }}">
+      @if(track.coverVideoId)
+        <img
+          src="https://i.ytimg.com/vi/{{ track.coverVideoId }}/hqdefault.jpg"
+          alt="Miniatura da trilha {{ track.title }}"
+          class="track-card__cover-img"
+          loading="lazy"
+        />
+      @end
+      <div class="track-card__cover-scrim" aria-hidden="true"></div>
+      <div class="track-card__badges track-card__badges--overlay">
+        <span class="badge">
+          @if(track.isPublic)
+            @svg('lucide:globe', { width: 12, height: 12 })
+            <span>Pública</span>
+          @else
+            @svg('lucide:lock', { width: 12, height: 12 })
+            <span>Privada</span>
+          @end
         </span>
-      </span>
+        <span class="badge {{ isComplete ? 'badge--ok' : 'badge--primary' }}">
+          @if(isComplete)
+            @svg('lucide:check-circle-2', { width: 12, height: 12 })
+          @else
+            @svg('lucide:play-circle', { width: 12, height: 12 })
+          @end
+
+          <span>
+            {{ track.totalLessons }}
+            {{ track.totalLessons === 1 ? 'videoaula' : 'videoaulas' }}
+          </span>
+        </span>
+      </div>
     </div>
     @link({
       route: 'tracks.show',

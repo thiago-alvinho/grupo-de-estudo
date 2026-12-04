@@ -11,9 +11,12 @@ export interface UpdateProfileInput {
   fullName?: string | null
   status?: string | null
   removeAvatar?: boolean
+  bannerPreset?: 'default' | 'indigo' | 'emerald' | 'ocean' | 'sunset' | 'graphite'
+  removeBanner?: boolean
 }
 
 const AVATAR_UPLOAD_SUBDIR = 'uploads/avatars'
+const BANNER_UPLOAD_SUBDIR = 'uploads/banners'
 
 /**
  * Encapsulates user profile lookup, track visibility on profiles,
@@ -80,6 +83,7 @@ class ProfileService {
         hasPassword: Boolean(track.accessPassword),
         authorName: profileUser.fullName || 'Usuário',
         createdAt: track.createdAt,
+        coverVideoId: track.lessons[0]?.youtubeVideoId || null,
         totalLessons,
         completedLessons,
         progressPercent,
@@ -96,7 +100,8 @@ class ProfileService {
   async updateProfile(
     user: User,
     input: UpdateProfileInput,
-    avatarFile?: MultipartFile | null
+    avatarFile?: MultipartFile | null,
+    bannerFile?: MultipartFile | null
   ): Promise<User> {
     if (input.fullName !== undefined) {
       user.fullName = input.fullName
@@ -113,25 +118,46 @@ class ProfileService {
         overwrite: true,
       })
 
-      await this.deleteLocalAvatarIfExists(user.avatarUrl)
+      await this.deleteLocalUploadIfExists(user.avatarUrl, AVATAR_UPLOAD_SUBDIR)
       user.avatarUrl = `/${AVATAR_UPLOAD_SUBDIR}/${fileName}`
     } else if (input.removeAvatar) {
-      await this.deleteLocalAvatarIfExists(user.avatarUrl)
+      await this.deleteLocalUploadIfExists(user.avatarUrl, AVATAR_UPLOAD_SUBDIR)
       user.avatarUrl = null
+    }
+
+    if (bannerFile) {
+      const ext = bannerFile.extname?.toLowerCase() || 'png'
+      const fileName = `${user.publicId}-${Date.now()}.${ext}`
+      await bannerFile.move(app.publicPath(BANNER_UPLOAD_SUBDIR), {
+        name: fileName,
+        overwrite: true,
+      })
+
+      await this.deleteLocalUploadIfExists(user.bannerUrl, BANNER_UPLOAD_SUBDIR)
+      user.bannerUrl = `/${BANNER_UPLOAD_SUBDIR}/${fileName}`
+    } else if (input.removeBanner || input.bannerPreset === 'default') {
+      await this.deleteLocalUploadIfExists(user.bannerUrl, BANNER_UPLOAD_SUBDIR)
+      user.bannerUrl = null
+    } else if (input.bannerPreset) {
+      await this.deleteLocalUploadIfExists(user.bannerUrl, BANNER_UPLOAD_SUBDIR)
+      user.bannerUrl = `preset:${input.bannerPreset}`
     }
 
     await user.save()
     return user
   }
 
-  private async deleteLocalAvatarIfExists(avatarUrl: string | null | undefined) {
-    if (!avatarUrl || !avatarUrl.startsWith(`/${AVATAR_UPLOAD_SUBDIR}/`)) {
+  private async deleteLocalUploadIfExists(
+    uploadUrl: string | null | undefined,
+    subdir: string
+  ) {
+    if (!uploadUrl || !uploadUrl.startsWith(`/${subdir}/`)) {
       return
     }
-    const relativePath = avatarUrl.replace(/^\/+/, '')
+    const relativePath = uploadUrl.replace(/^\/+/, '')
     const fullPath = path.resolve(app.publicPath(), relativePath)
-    const avatarsRoot = path.resolve(app.publicPath(AVATAR_UPLOAD_SUBDIR))
-    if (!fullPath.startsWith(avatarsRoot)) {
+    const uploadRoot = path.resolve(app.publicPath(subdir))
+    if (!fullPath.startsWith(uploadRoot)) {
       return
     }
     try {

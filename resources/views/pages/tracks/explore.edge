@@ -89,37 +89,48 @@
             ></div>
 
             <div>
-              <div class="track-card__badges">
-                <span class="badge">
-                  @if(track.isPublic)
-                    @svg('lucide:globe', { width: 12, height: 12 })
-                    <span>Pública</span>
-                  @else
-                    @svg('lucide:lock', { width: 12, height: 12 })
-                    <span>Privada</span>
-                  @end
-                </span>
-
-                <span class="badge badge--primary">
-                  @svg('lucide:play-circle', { width: 12, height: 12 })
-                  <span>
-                    {{ track.totalLessons }}
-                    {{ track.totalLessons === 1 ? 'videoaula' : 'videoaulas' }}
-                  </span>
-                </span>
-                @if(track.isOwner)
-                  <span class="badge badge--ok">
-                    @svg('lucide:crown', { width: 11, height: 11 })
-                    <span>Sua Trilha</span>
-                  </span>
-                @elseif(track.hasJoined)
-                  <span class="badge badge--ok">
-                    @svg('lucide:check', { width: 11, height: 11 })
-                    <span>Você participa</span>
-                  </span>
-                @elseif(track.memberStatus === 'pending')
-                  <span class="badge ui-box-141"><span>Pendente</span></span>
+              <div class="track-card__cover {{ track.coverVideoId ? '' : 'track-card__cover--fallback' }}">
+                @if(track.coverVideoId)
+                  <img
+                    src="https://i.ytimg.com/vi/{{ track.coverVideoId }}/hqdefault.jpg"
+                    alt="Miniatura da trilha {{ track.title }}"
+                    class="track-card__cover-img"
+                    loading="lazy"
+                  />
                 @end
+                <div class="track-card__cover-scrim" aria-hidden="true"></div>
+                <div class="track-card__badges track-card__badges--overlay">
+                  <span class="badge">
+                    @if(track.isPublic)
+                      @svg('lucide:globe', { width: 12, height: 12 })
+                      <span>Pública</span>
+                    @else
+                      @svg('lucide:lock', { width: 12, height: 12 })
+                      <span>Privada</span>
+                    @end
+                  </span>
+
+                  <span class="badge badge--primary">
+                    @svg('lucide:play-circle', { width: 12, height: 12 })
+                    <span>
+                      {{ track.totalLessons }}
+                      {{ track.totalLessons === 1 ? 'videoaula' : 'videoaulas' }}
+                    </span>
+                  </span>
+                  @if(track.isOwner)
+                    <span class="badge badge--ok">
+                      @svg('lucide:crown', { width: 11, height: 11 })
+                      <span>Sua Trilha</span>
+                    </span>
+                  @elseif(track.hasJoined)
+                    <span class="badge badge--ok">
+                      @svg('lucide:check', { width: 11, height: 11 })
+                      <span>Você participa</span>
+                    </span>
+                  @elseif(track.memberStatus === 'pending')
+                    <span class="badge ui-box-141"><span>Pendente</span></span>
+                  @end
+                </div>
               </div>
               @link({
                 route: 'tracks.show',

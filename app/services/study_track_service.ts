@@ -71,6 +71,7 @@ class StudyTrackService {
         hasPassword: Boolean(track.accessPassword),
         authorName: track.user ? track.user.fullName || track.user.email : null,
         createdAt: track.createdAt,
+        coverVideoId: track.lessons[0]?.youtubeVideoId || null,
         totalLessons,
         completedLessons,
         progressPercent,
@@ -93,7 +94,9 @@ class StudyTrackService {
   async exploreTracks(user: User, page = 1, perPage = 12) {
     const paginator = await StudyTrack.query()
       .preload('user')
-      .preload('lessons')
+      .preload('lessons', (query) => {
+        query.orderBy('position', 'asc').orderBy('id', 'asc')
+      })
       .orderBy('createdAt', 'desc')
       .paginate(page, perPage)
 
@@ -120,6 +123,7 @@ class StudyTrackService {
         hasPassword: Boolean(track.accessPassword),
         authorName: track.user ? track.user.fullName || track.user.email : 'Comunidade',
         createdAt: track.createdAt,
+        coverVideoId: track.lessons[0]?.youtubeVideoId || null,
         totalLessons: track.lessons.length,
       }
     })

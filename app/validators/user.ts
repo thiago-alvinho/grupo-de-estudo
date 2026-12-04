@@ -32,4 +32,6 @@ export const profileValidator = vine.create({
   fullName: vine.string().trim().minLength(2).maxLength(25).nullable().optional(),
   status: vine.string().trim().maxLength(140).nullable().optional(),
   removeAvatar: vine.boolean().optional(),
+  bannerPreset: vine.enum(['default', 'indigo', 'emerald', 'ocean', 'sunset', 'graphite']).optional(),
+  removeBanner: vine.boolean().optional(),
 })

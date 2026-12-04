@@ -6,6 +6,8 @@
     : flashMessages.has('errors.status')
       ? 'status'
       : '')
+  @let(isCustomBannerImage = profileUser.bannerUrl && profileUser.bannerUrl.startsWith('/uploads/banners/'))
+  @let(bannerPresetName = profileUser.bannerUrl && profileUser.bannerUrl.startsWith('preset:') ? profileUser.bannerUrl.replace('preset:', '') : 'default')
 
   <div class="ui-box-38">
     <div
@@ -14,9 +16,33 @@
       data-initial-modal="{{ initialModal }}"
       data-name="{{ old('fullName', profileUser.fullName || '') }}"
       data-status="{{ old('status', profileUser.status || '') }}"
+      data-banner-preset="{{ isCustomBannerImage ? '' : bannerPresetName }}"
     >
-      <section class="panel panel--padded profile-hero">
-        <div class="profile-hero__identity">
+      <section class="panel profile-card">
+        <div class="profile-banner {{ isCustomBannerImage ? '' : 'profile-banner--' + bannerPresetName }}">
+          @if(isCustomBannerImage)
+            <img
+              src="{{ profileUser.bannerUrl }}"
+              alt="Banner de {{ displayName }}"
+              class="profile-banner__img"
+            />
+          @end
+          @if(isOwnProfile)
+            <button
+              type="button"
+              class="profile-banner__edit-btn"
+              x-on:click="openEdit('banner')"
+              title="Alterar banner do perfil"
+              aria-label="Alterar banner do perfil"
+            >
+              @svg('lucide:pencil', { width: 14, height: 14 })
+            </button>
+          @end
+        </div>
+
+        <div class="profile-card__body">
+          <div class="profile-hero">
+            <div class="profile-hero__identity">
           <div class="profile-avatar-box">
             <div class="profile-avatar-lg">
               @if(profileUser.avatarUrl)
@@ -102,6 +128,8 @@
             </div>
           </div>
         </div>
+          </div>
+        </div>
       </section>
       @if(isOwnProfile)
         <div
@@ -122,6 +150,8 @@
                   ? 'Alterar nome de exibição'
                   : editField === 'status'
                   ? 'Alterar status'
+                  : editField === 'banner'
+                  ? 'Alterar banner do perfil'
                   : 'Alterar foto de perfil'
                   "
               ></h2>
@@ -143,6 +173,10 @@
               x-on:submit.prevent="submitForm($event)"
             >
               {{ csrfField() }}
+              <input type="hidden" name="removeBanner" x-bind:value="removeBannerFlag ? 'true' : ''" />
+              <template x-if="editField === 'banner' && selectedBannerPreset">
+                <input type="hidden" name="bannerPreset" x-bind:value="selectedBannerPreset" />
+              </template>
               <input
                 type="hidden"
                 name="removeAvatar"
@@ -268,6 +302,89 @@
                 </div>
               </template>
 
+              <template x-if="editField === 'banner'">
+                <div class="field">
+                  <div class="profile-banner-presets">
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--default"
+                      x-bind:class="selectedBannerPreset === 'default' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('default')"
+                    >
+                      Padrão
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--indigo"
+                      x-bind:class="selectedBannerPreset === 'indigo' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('indigo')"
+                    >
+                      Índigo
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--emerald"
+                      x-bind:class="selectedBannerPreset === 'emerald' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('emerald')"
+                    >
+                      Esmeralda
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--ocean"
+                      x-bind:class="selectedBannerPreset === 'ocean' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('ocean')"
+                    >
+                      Oceano
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--sunset"
+                      x-bind:class="selectedBannerPreset === 'sunset' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('sunset')"
+                    >
+                      Âmbar
+                    </button>
+                    <button
+                      type="button"
+                      class="profile-banner-preset profile-banner--graphite"
+                      x-bind:class="selectedBannerPreset === 'graphite' ? 'profile-banner-preset--selected' : ''"
+                      x-on:click="selectBannerPreset('graphite')"
+                    >
+                      Grafite
+                    </button>
+                  </div>
+
+                  <div class="profile-modal-input profile-file-picker">
+                    <input
+                      id="profile-banner"
+                      type="file"
+                      name="banner"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      aria-label="Imagem de banner"
+                      class="profile-file-input-hidden"
+                      x-on:change="onBannerFileChange($event)"
+                    />
+                    <label for="profile-banner" class="btn btn--secondary btn--sm profile-file-picker__btn">
+                      @svg('lucide:image', { width: 14, height: 14 })
+                      <span>Escolher imagem</span>
+                    </label>
+                    <span
+                      class="profile-file-picker__name"
+                      x-text="selectedBannerFileName || 'Ou envie uma imagem (até 3MB)'"
+                    ></span>
+                  </div>
+
+                  <template x-if="bannerPreviewSrc">
+                    <img
+                      x-bind:src="bannerPreviewSrc"
+                      alt="Pré-visualização do banner"
+                      class="profile-banner-preview"
+                    />
+                  </template>
+                </div>
+              </template>
+
               <div class="profile-modal-card__actions profile-modal-card__actions--split">
                 @if(profileUser.avatarUrl)
                   <button
@@ -278,6 +395,17 @@
                   >
                     @svg('lucide:trash-2', { width: 14, height: 14 })
                     <span>Apagar foto</span>
+                  </button>
+                @end
+                @if(profileUser.bannerUrl)
+                  <button
+                    type="button"
+                    class="btn btn--sm profile-delete-photo-btn"
+                    x-show="editField === 'banner'"
+                    x-on:click="resetBannerToDefault($refs.profileForm)"
+                  >
+                    @svg('lucide:rotate-ccw', { width: 14, height: 14 })
+                    <span>Restaurar padrão</span>
                   </button>
                 @end
 
