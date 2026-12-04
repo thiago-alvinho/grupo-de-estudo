@@ -103,18 +103,18 @@
                     href="{{
                       route(
                         'tracks.show',
-                        { id: lesson.studyTrackId },
-                        { qs: { lesson: lesson.id } },
+                        { uuid: lesson.studyTrack.publicId },
+                        { qs: { lesson: lesson.publicId } },
                       )
                     }}"
                     target="_blank"
-                    
-                   class="ui-box-58">
+                    class="ui-box-58"
+                  >
                     <img
                       src="https://img.youtube.com/vi/{{ lesson.youtubeVideoId }}/mqdefault.jpg"
                       alt="{{ lesson.title }}"
-                      
-                    / class="ui-box-59">
+                      class="ui-box-59"
+                    />
                   </a>
                 </td>
                 <td  class="ui-box-57">
@@ -150,8 +150,8 @@
                       href="{{
                         route(
                           'tracks.show',
-                          { id: lesson.studyTrackId },
-                          { qs: { lesson: lesson.id } },
+                          { uuid: lesson.studyTrack.publicId },
+                          { qs: { lesson: lesson.publicId } },
                         )
                       }}"
                       class="btn btn--secondary btn--sm"
