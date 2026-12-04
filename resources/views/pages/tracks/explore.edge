@@ -1,4 +1,4 @@
-@layouts.app({ title: 'Todas as Trilhas' })
+@layouts.app({ title: 'Catálogo de Trilhas' })
   <div
     x-data="{
       search: '',
@@ -17,23 +17,19 @@
       <div>
         <div class="ui-box-39">
           <span class="badge badge--primary">
-            @svg('lucide:globe', { width: 13, height: 13 })
-            <span>Comunidade</span>
+            @svg('lucide:library', { width: 13, height: 13 })
+            <span>Catálogo</span>
           </span>
           <span class="badge">
-            {{ tracks.length }}
-            {{ tracks.length === 1 ? 'trilha criada' : 'trilhas criadas' }}
+            {{ paginator.total }}
+            {{ paginator.total === 1 ? 'trilha disponível' : 'trilhas disponíveis' }}
           </span>
         </div>
-        <h1 class="hero-greeting__title">Todas as Trilhas</h1>
+        <h1 class="hero-greeting__title">Catálogo de Trilhas</h1>
         <p class="hero-greeting__sub">
-          Explore todas as trilhas criadas na plataforma neste momento. Entre em trilhas públicas ou solicite acesso às trilhas privadas.
+          Explore todas as trilhas da plataforma. Acesse e adicione trilhas públicas às suas trilhas pessoais, ou solicite acesso e use o código nas trilhas privadas.
         </p>
       </div>
-      @link({ route: 'tracks.create', class: 'btn btn--primary' })
-        @svg('lucide:plus', { width: 17, height: 17 })
-        <span>Criar Nova Trilha</span>
-      @end
     </div>
     {{-- Search & Filter Bar --}}
     <div class="filter-bar">
@@ -152,16 +148,26 @@
                   <span>Abrir Trilha</span>
                 @end
               @elseif(track.isPublic)
-                @form({
-                  route: 'tracks.join',
-                  routeParams: { uuid: track.publicId },
-                  method: 'POST',
-                })
-                  <button type="submit" class="btn btn--primary btn--sm">
-                    @svg('lucide:log-in', { width: 15, height: 15 })
-                    <span>Entrar na Trilha</span>
-                  </button>
-                @end
+                <div class="ui-box-11">
+                  @link({
+                    route: 'tracks.show',
+                    routeParams: { uuid: track.publicId },
+                    class: 'btn btn--secondary btn--sm',
+                  })
+                    @svg('lucide:play', { width: 14, height: 14 })
+                    <span>Acessar</span>
+                  @end
+                  @form({
+                    route: 'tracks.join',
+                    routeParams: { uuid: track.publicId },
+                    method: 'POST',
+                  })
+                    <button type="submit" class="btn btn--primary btn--sm">
+                      @svg('lucide:bookmark-plus', { width: 14, height: 14 })
+                      <span>Adicionar</span>
+                    </button>
+                  @end
+                </div>
               @else
                 @link({
                   route: 'tracks.show',

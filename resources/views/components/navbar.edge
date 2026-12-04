@@ -126,6 +126,16 @@
           @end
         </div>
       @end
+      @if(auth?.user && !auth.user.isAdmin)
+        @navLink({
+          route: 'tracks.explore',
+          exact: true,
+          class: 'btn btn--secondary btn--sm',
+        })
+          @svg('lucide:library', { width: 15, height: 15 })
+          <span>Catálogo</span>
+        @end
+      @end
       @link({ route: 'tracks.create', class: 'btn btn--primary btn--sm' })
         @svg('lucide:plus', { width: 15, height: 15 })
         <span>Nova Trilha</span>

@@ -65,6 +65,17 @@
           @svg('lucide:log-out', { width: 14, height: 14 })
           <span>Sair da Trilha</span>
         </button>
+      @elseif(track.isPublic)
+        @form({
+          route: 'tracks.join',
+          routeParams: { uuid: track.publicId },
+          method: 'POST',
+        })
+          <button type="submit" class="btn btn--primary btn--sm">
+            @svg('lucide:bookmark-plus', { width: 14, height: 14 })
+            <span>Adicionar às Minhas Trilhas</span>
+          </button>
+        @end
       @end
       @if(canManage)
         @form({
