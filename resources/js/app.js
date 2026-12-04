@@ -32,4 +32,216 @@ Alpine.data('themeToggle', function () {
   }
 })
 
+Alpine.data('topbarSearch', function () {
+  return {
+    query: '',
+    open: false,
+    loading: false,
+    users: [],
+    tracks: [],
+    init() {
+      const input = this.$el.querySelector('input[name="q"]')
+      if (input && input.value) {
+        this.query = input.value
+      }
+    },
+    async search() {
+      const q = this.query.trim()
+      if (!q) {
+        this.open = false
+        this.users = []
+        this.tracks = []
+        return
+      }
+      this.open = true
+      this.loading = true
+      try {
+        const res = await fetch(`/search/suggest?q=${encodeURIComponent(q)}`, {
+          headers: { Accept: 'application/json' },
+        })
+        if (res.ok) {
+          const data = await res.json()
+          this.users = data.users || []
+          this.tracks = data.tracks || []
+        }
+      } catch {
+        this.users = []
+        this.tracks = []
+      } finally {
+        this.loading = false
+      }
+    },
+  }
+})
+
+Alpine.data('profileEditor', function () {
+  const FRAME_SIZE = 180
+  const OUTPUT_SIZE = 400
+
+  return {
+    editField: '',
+    nameText: '',
+    statusText: '',
+    selectedFileName: '',
+    previewSrc: '',
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    dragStartX: 0,
+    dragStartY: 0,
+    startOffsetX: 0,
+    startOffsetY: 0,
+    imgNaturalW: 0,
+    imgNaturalH: 0,
+    baseScale: 1,
+    removeAvatarFlag: false,
+
+    init() {
+      this.editField = this.$el.dataset.initialModal || ''
+      this.nameText = this.$el.dataset.name || ''
+      this.statusText = this.$el.dataset.status || ''
+    },
+
+    openEdit(field) {
+      this.resetAvatarSelection()
+      this.editField = field
+    },
+
+    closeEdit() {
+      this.resetAvatarSelection()
+      this.editField = ''
+    },
+
+    resetAvatarSelection() {
+      if (this.previewSrc) {
+        URL.revokeObjectURL(this.previewSrc)
+      }
+      this.previewSrc = ''
+      this.selectedFileName = ''
+      this.zoom = 1
+      this.offsetX = 0
+      this.offsetY = 0
+      this.dragging = false
+      this.removeAvatarFlag = false
+    },
+
+    onFileChange(event) {
+      const file = event.target.files?.[0]
+      if (!file) {
+        this.resetAvatarSelection()
+        return
+      }
+      this.selectedFileName = file.name
+      const url = URL.createObjectURL(file)
+      const img = new Image()
+      img.onload = () => {
+        if (this.previewSrc) {
+          URL.revokeObjectURL(this.previewSrc)
+        }
+        this.imgNaturalW = img.naturalWidth
+        this.imgNaturalH = img.naturalHeight
+        this.baseScale = Math.max(FRAME_SIZE / img.naturalWidth, FRAME_SIZE / img.naturalHeight)
+        this.zoom = 1
+        this.offsetX = 0
+        this.offsetY = 0
+        this.previewSrc = url
+      }
+      img.src = url
+    },
+
+    clampOffsets() {
+      const displayW = this.imgNaturalW * this.baseScale * this.zoom
+      const displayH = this.imgNaturalH * this.baseScale * this.zoom
+      const maxX = Math.max(0, (displayW - FRAME_SIZE) / 2)
+      const maxY = Math.max(0, (displayH - FRAME_SIZE) / 2)
+      this.offsetX = Math.max(-maxX, Math.min(maxX, this.offsetX))
+      this.offsetY = Math.max(-maxY, Math.min(maxY, this.offsetY))
+    },
+
+    onZoomInput() {
+      this.clampOffsets()
+    },
+
+    onPointerDown(event) {
+      this.dragging = true
+      this.dragStartX = event.clientX
+      this.dragStartY = event.clientY
+      this.startOffsetX = this.offsetX
+      this.startOffsetY = this.offsetY
+      event.currentTarget.setPointerCapture(event.pointerId)
+    },
+
+    onPointerMove(event) {
+      if (!this.dragging) return
+      this.offsetX = this.startOffsetX + (event.clientX - this.dragStartX)
+      this.offsetY = this.startOffsetY + (event.clientY - this.dragStartY)
+      this.clampOffsets()
+    },
+
+    onPointerUp() {
+      this.dragging = false
+    },
+
+    cropImageStyle() {
+      const w = this.imgNaturalW * this.baseScale * this.zoom
+      const h = this.imgNaturalH * this.baseScale * this.zoom
+      return `width: ${w}px; height: ${h}px; transform: translate(calc(-50% + ${this.offsetX}px), calc(-50% + ${this.offsetY}px));`
+    },
+
+    submitForm(event) {
+      const form = event.target
+      if (this.editField !== 'avatar' || !this.previewSrc || this.removeAvatarFlag) {
+        form.submit()
+        return
+      }
+
+      const fileInput = form.querySelector('#profile-avatar')
+      const img = new Image()
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = OUTPUT_SIZE
+        canvas.height = OUTPUT_SIZE
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          form.submit()
+          return
+        }
+
+        const ratio = OUTPUT_SIZE / FRAME_SIZE
+        const drawW = this.imgNaturalW * this.baseScale * this.zoom * ratio
+        const drawH = this.imgNaturalH * this.baseScale * this.zoom * ratio
+        const drawX = OUTPUT_SIZE / 2 - drawW / 2 + this.offsetX * ratio
+        const drawY = OUTPUT_SIZE / 2 - drawH / 2 + this.offsetY * ratio
+
+        ctx.drawImage(img, drawX, drawY, drawW, drawH)
+        canvas.toBlob(
+          (blob) => {
+            if (blob && fileInput) {
+              const dt = new DataTransfer()
+              dt.items.add(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }))
+              fileInput.files = dt.files
+            }
+            form.submit()
+          },
+          'image/jpeg',
+          0.92
+        )
+      }
+      img.src = this.previewSrc
+    },
+
+    deleteAvatar(form) {
+      const fileInput = form.querySelector('#profile-avatar')
+      if (fileInput) {
+        fileInput.value = ''
+      }
+      this.removeAvatarFlag = true
+      this.$nextTick(() => {
+        form.submit()
+      })
+    },
+  }
+})
+
 Alpine.start()

@@ -18,8 +18,8 @@
       return true
       }
       }"
-    style="display: flex; flex-direction: column; gap: 26px;"
-  >
+    
+   class="ui-box-114">
     {{-- Page Header & Greeting --}}
     <div class="hero-greeting">
       <div>
@@ -47,13 +47,12 @@
         />
       </div>
 
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+      <div  class="ui-box-144">
         <select
-          class="field__input"
-          style="width: auto; height: 38px; padding: 0 32px 0 12px; font-size: 13px;"
+          class="field__input ui-box-145"
+          
           x-model="statusFilter"
-          aria-label="Filtrar por status"
-        >
+          aria-label="Filtrar por status" >
           <option value="all">Status: Todas as Trilhas</option>
           <option value="in_progress">Em Andamento</option>
           <option value="completed">Concluídas</option>
@@ -166,7 +165,7 @@
           <p>
             Monte sua primeira trilha de estudos privada adicionando vídeos do YouTube e acompanhe seu progresso aula por aula.
           </p>
-          <div style="margin-top: 6px;">
+          <div  class="ui-box-80">
             @link({ route: 'tracks.create', class: 'btn btn--primary' })
               @svg('lucide:plus', { width: 16, height: 16 })
               <span>Criar minha primeira trilha</span>
@@ -175,6 +174,7 @@
         </div>
       </div>
     @end
+    @!pagination({ paginator })
     {{-- Quick Help & Collaborative Callout Banner --}}
     <div class="collab-banner">
       <div class="collab-banner__left">
@@ -182,10 +182,10 @@
           @svg('lucide:graduation-cap', { width: 24, height: 24 })
         </div>
         <div>
-          <h4 class="display-font" style="font-size: 16.5px; font-weight: 600;">
+          <h4 class="display-font ui-box-146" >
             Estude com constância e organize suas playlists acadêmicas
           </h4>
-          <p style="font-size: 13.5px; color: var(--muted); margin-top: 2px;">
+          <p  class="ui-box-147">
             Adicione videoaulas do YouTube em cada trilha, marque as aulas concluídas e mantenha suas anotações sempre à mão.
           </p>
         </div>

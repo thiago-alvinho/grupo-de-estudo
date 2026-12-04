@@ -1,43 +1,120 @@
-@let(breadcrumb = $props.get('breadcrumb'))
-@let(nav = [
-  { label: 'Minhas Trilhas', route: 'tracks.index', icon: 'lucide:compass', exact: true },
-  { label: 'Todas as Trilhas', route: 'tracks.explore', icon: 'lucide:globe', exact: true },
-  { label: 'Nova Trilha', route: 'tracks.create', icon: 'lucide:plus-circle', exact: true },
-])
-
 <header class="topbar">
   <div class="topbar__inner">
     <div class="topbar__left">
       @!logo()
-      @if(breadcrumb)
-        <div class="topbar__breadcrumb">
-          @link({ route: 'tracks.index', class: 'topbar__breadcrumb-link' })
-            Minhas Trilhas
-          @end
-          @svg('lucide:chevron-right', { width: 14, height: 14 })
-          <span class="topbar__breadcrumb-current">{{ breadcrumb }}</span>
-        </div>
+      <span class="topbar__divider" aria-hidden="true"></span>
+      @navLink({ route: 'tracks.index', exact: true, class: 'topbar__nav-link topbar__nav-link--left' })
+        @svg('lucide:compass', { width: 16, height: 16 })
+        <span>Minhas Trilhas</span>
       @end
     </div>
 
-    <nav class="topbar__nav" aria-label="Navegação principal">
-      @each(item in nav)
-        @navLink({ route: item.route, exact: item.exact, class: 'topbar__nav-link' })
-          @if(item.icon)
-            @svg(item.icon, { width: 16, height: 16 })
-          @end
+    <form
+      action="{{ route('search.index') }}"
+      method="GET"
+      class="topbar-search"
+      x-data="topbarSearch"
+      x-on:click.outside="open = false"
+      x-on:keydown.escape.window="open = false"
+    >
+      <span class="topbar-search__icon" aria-hidden="true">
+        @svg('lucide:search', { width: 15, height: 15 })
+      </span>
+      <input
+        type="search"
+        name="q"
+        value="{{ request.input('q', '') }}"
+        class="topbar-search__input"
+        placeholder="Buscar usuários ou trilhas..."
+        autocomplete="off"
+        aria-label="Buscar usuários e trilhas"
+        x-model="query"
+        x-on:input.debounce.220ms="search()"
+        x-on:focus="if (query.trim().length >= 1) open = true"
+      />
 
-          <span>{{ item.label }}</span>
-        @end
-      @end
+      <div class="topbar-search__dropdown" x-show="open" x-cloak x-transition.opacity.duration.120ms>
+        <template x-if="loading">
+          <div class="topbar-search__empty">Buscando...</div>
+        </template>
+
+        <template x-if="!loading && tracks.length === 0 && users.length === 0">
+          <div class="topbar-search__empty">Nenhum usuário ou trilha encontrado.</div>
+        </template>
+
+        <template x-if="!loading && tracks.length > 0">
+          <div class="topbar-search__group">
+            <div class="topbar-search__group-title">Trilhas</div>
+            <template x-for="track in tracks" :key="'t-' + track.id">
+              <a :href="'/tracks/' + track.publicId" class="topbar-search__item">
+                <span class="topbar-search__item-main">
+                  <span class="topbar-search__item-title" x-text="track.title"></span>
+                  <span
+                    class="topbar-search__item-sub"
+                    x-text="'Por ' + track.authorName + ' • ' + track.lessonsCount + (track.lessonsCount === 1 ? ' aula' : ' aulas')"
+                  ></span>
+                </span>
+                <span
+                  class="badge ui-box-28"
+                  :class="track.isPublic ? 'badge--primary' : ''"
+                  
+                  x-text="track.isPublic ? 'Pública' : 'Privada'" ></span>
+              </a>
+            </template>
+          </div>
+        </template>
+
+        <template x-if="!loading && users.length > 0">
+          <div class="topbar-search__group">
+            <div class="topbar-search__group-title">Usuários</div>
+            <template x-for="u in users" :key="'u-' + u.id">
+              <a
+                :href="'/users/' + u.publicId"
+                class="topbar-search__item"
+              >
+                <template x-if="u.avatarUrl">
+                  <img
+                    :src="u.avatarUrl"
+                    :alt="u.fullName"
+                    class="user-pill__avatar user-pill__avatar--img ui-box-29"
+                  />
+                </template>
+                <template x-if="!u.avatarUrl">
+                  <span
+                    class="user-pill__avatar ui-box-29"
+                    x-text="u.initials"
+                  ></span>
+                </template>
+                <span class="topbar-search__item-main">
+                  <span class="topbar-search__item-title" x-text="u.fullName"></span>
+                </span>
+                <span
+                  class="badge ui-box-28"
+                  :class="u.isAdmin ? 'badge--primary' : ''"
+                  
+                  x-text="u.isAdmin ? 'Admin' : 'Estudante'" ></span>
+              </a>
+            </template>
+          </div>
+        </template>
+
+        <template x-if="!loading && query.trim().length >= 1">
+          <button type="submit" class="topbar-search__footer">
+            <span>Ver todos os resultados para "<span x-text="query.trim()"></span>" →</span>
+          </button>
+        </template>
+      </div>
+    </form>
+
+    <div class="topbar__right">
       @if(auth?.user?.isAdmin)
         <div
-          style="display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--line);"
-        >
+          
+         class="ui-box-30">
           @navLink({
             route: 'admin.users',
             class: 'topbar__nav-link',
-            style: 'padding: 4px 8px; font-size: 13px;',
+            class: 'ui-box-26',
           })
             @svg('lucide:users', { width: 14, height: 14 })
             <span>Usuários</span>
@@ -45,16 +122,13 @@
           @navLink({
             route: 'admin.videos',
             class: 'topbar__nav-link',
-            style: 'padding: 4px 8px; font-size: 13px;',
+            class: 'ui-box-26',
           })
             @svg('lucide:video', { width: 14, height: 14 })
             <span>Vídeos</span>
           @end
         </div>
       @end
-    </nav>
-
-    <div class="topbar__right">
       @link({ route: 'tracks.create', class: 'btn btn--primary btn--sm' })
         @svg('lucide:plus', { width: 15, height: 15 })
         <span>Nova Trilha</span>
@@ -79,13 +153,24 @@
               aria-haspopup="true"
               title="Menu da conta e notificações"
             >
-              <span class="user-pill__avatar">{{ auth.user.initials }}</span>
-              <span
-                class="notif-dot notif-dot--avatar"
-                x-show="unreadCount > 0"
-                x-cloak
-                aria-label="Você tem notificações não lidas"
-              ></span>
+              <span class="user-avatar-wrap">
+                @if(auth.user.avatarUrl)
+                  <img
+                    src="{{ auth.user.avatarUrl }}"
+                    alt="{{ auth.user.fullName || 'Foto de perfil' }}"
+                    class="user-pill__avatar user-pill__avatar--img"
+                  />
+                @else
+                  <span class="user-pill__avatar">{{ auth.user.initials }}</span>
+                @end
+                <span
+                  class="notif-dot notif-dot--avatar"
+                  x-show="unreadCount > 0"
+                  x-cloak
+                  aria-label="Você tem notificações não lidas"
+                ></span>
+              </span>
+              <span class="user-pill__name">{{ auth.user.fullName || auth.user.email }}</span>
             </button>
 
             <div
@@ -99,6 +184,14 @@
                 <div class="user-dropdown__name">{{ auth.user.fullName || auth.user.email }}</div>
                 <div class="user-dropdown__email">{{ auth.user.email }}</div>
               </div>
+              @link({
+                route: 'profiles.me',
+                class: 'user-dropdown__item',
+                role: 'menuitem',
+              })
+                @svg('lucide:user', { width: 15, height: 15 })
+                <span>Meu perfil</span>
+              @end
               @link({
                 route: 'notifications.index',
                 class: 'user-dropdown__item',
@@ -125,7 +218,7 @@
               @end
 
               <div class="user-dropdown__divider"></div>
-              @form({ route: 'session.destroy', method: 'POST', style: 'width: 100%;' })
+              @form({ route: 'session.destroy', method: 'POST', class: 'ui-box-27' })
                 <button
                   type="submit"
                   class="user-dropdown__item user-dropdown__item--danger"
@@ -138,9 +231,8 @@
             </div>
           </div>
 
-          <span class="user-pill__name">{{ auth.user.fullName || auth.user.email }}</span>
           @if(auth.user.isAdmin)
-            <span class="badge badge--primary" style="font-size: 10px; padding: 2px 7px;">
+            <span class="badge badge--primary ui-box-31" >
               Admin
             </span>
           @end

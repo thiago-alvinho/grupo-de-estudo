@@ -1,16 +1,16 @@
 @layouts.app({ title: lesson.title })
-  <div style="display: flex; flex-direction: column; gap: 20px;">
+  <div  class="ui-box-112">
     {{-- Back breadcrumb --}}
     <div
-      style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;"
-    >
+      
+     class="ui-box-266">
       @link({ route: 'videos.index', class: 'back-link' })
         @svg('lucide:arrow-left', { width: 15, height: 15 })
         <span>Voltar para Catálogo de Vídeos</span>
       @end
       @link({
         route: 'tracks.show',
-        routeParams: { id: track.id },
+        routeParams: { uuid: track.publicId },
         routeOptions: { qs: { lesson: lesson.id } },
         class: 'btn btn--secondary btn--sm',
       })
@@ -19,31 +19,29 @@
       @end
     </div>
     {{-- Main 2-column Layout --}}
-    <div style="display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start;">
+    <div  class="ui-box-267">
       {{-- Video Player Column --}}
-      <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div  class="ui-box-268">
         {{-- 16:9 Video Embed Card --}}
         <div
-          class="player-card"
-          style="border-radius: var(--r-lg); overflow: hidden; background: #000; box-shadow: var(--shadow-md);"
-        >
-          <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+          class="player-card ui-box-269" >
+          <div  class="ui-box-270">
             <iframe
               src="https://www.youtube-nocookie.com/embed/{{ lesson.youtubeVideoId }}?rel=0"
               title="{{ lesson.title }}"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen
-              style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
-            ></iframe>
+              
+             class="ui-box-271"></iframe>
           </div>
         </div>
         {{-- Video Metadata Header --}}
-        <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+        <div class="panel ui-box-196" >
           <div
-            style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;"
-          >
-            <div style="display: flex; align-items: center; gap: 8px;">
+            
+           class="ui-box-272">
+            <div  class="ui-box-11">
               <span class="badge badge--primary">Videoaula</span>
               <span class="badge">
                 @if(track.isPublic)
@@ -56,7 +54,7 @@
               </span>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div  class="ui-box-11">
               <a
                 href="{{ lesson.youtubeUrl }}"
                 target="_blank"
@@ -68,7 +66,7 @@
               </a>
               @form({
                 route: 'lessons.toggle_progress',
-                routeParams: { trackId: track.id, id: lesson.id },
+                routeParams: { trackUuid: track.publicId, uuid: lesson.publicId },
                 method: 'POST',
               })
                 <input type="hidden" name="activeLessonId" value="{{ lesson.id }}" />
@@ -89,15 +87,13 @@
           </div>
 
           <h1
-            class="display-font"
-            style="font-size: 22px; font-weight: 700; margin: 0; color: var(--ink);"
-          >
+            class="display-font ui-box-273" >
             {{ lesson.title }}
           </h1>
 
           <div
-            style="display: flex; align-items: center; gap: 16px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px;"
-          >
+            
+           class="ui-box-274">
             <span>Trilha: <strong>{{ track.title }}</strong></span>
             <span>•</span>
             <span>
@@ -108,18 +104,18 @@
         </div>
       </div>
       {{-- Sidebar: Other lessons from this track --}}
-      <aside style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="panel" style="padding: 18px;">
-          <h3 class="display-font" style="font-size: 16px; font-weight: 600; margin-bottom: 12px;">
+      <aside  class="ui-box-268">
+        <div class="panel ui-box-126" >
+          <h3 class="display-font ui-box-275" >
             Aulas da mesma trilha
           </h3>
 
           <div
-            style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto;"
-          >
+            
+           class="ui-box-276">
             @each((item, index) in otherLessons)
               <a
-                href="{{ route('videos.show', { id: item.id }) }}"
+                href="{{ route('videos.show', { uuid: item.publicId }) }}"
                 style="display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--r); text-decoration: none; border: 1px solid {{ item.id === lesson.id ? 'var(--primary)' : 'var(--line)' }}; background: {{ item.id === lesson.id ? 'var(--surface-tint)' : 'transparent' }};"
               >
                 <span
@@ -129,15 +125,15 @@
                   #{{ index + 1 }}
                 </span>
                 <span
-                  style="font-size: 13px; font-weight: 500; color: var(--ink); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
-                >
+                  
+                 class="ui-box-277">
                   {{ item.title }}
                 </span>
                 @if(item.id === lesson.id)
                   @svg('lucide:play', {
                     width: 14,
                     height: 14,
-                    style: 'color: var(--primary);',
+                    class: 'ui-box-1',
                   })
                 @end
               </a>

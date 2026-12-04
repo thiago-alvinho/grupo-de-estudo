@@ -1,0 +1,175 @@
+@layouts.app({ title: q ? `Busca: ${q}` : 'Buscar Usuários e Trilhas' })
+  <div  class="ui-box-38">
+    <div class="hero-greeting">
+      <div>
+        <div  class="ui-box-39">
+          <span class="badge badge--primary">
+            @svg('lucide:search', { width: 13, height: 13 })
+            <span>Busca Global</span>
+          </span>
+          @if(selectedUser)
+            <span class="badge">
+              @svg('lucide:user', { width: 12, height: 12 })
+              <span>{{ selectedUser.fullName }}</span>
+            </span>
+          @end
+        </div>
+        <h1 class="hero-greeting__title">
+          @if(selectedUser)
+            Trilhas de {{ selectedUser.fullName }}
+          @elseif(q)
+            Resultados para "{{ q }}"
+          @else
+            Buscar Usuários e Trilhas
+          @end
+        </h1>
+        <p class="hero-greeting__sub">
+          @if(selectedUser)
+            Exibindo as trilhas criadas por {{ selectedUser.fullName }}.
+          @else
+            Encontre estudantes, administradores e trilhas de estudo cadastradas na plataforma.
+          @end
+        </p>
+      </div>
+
+      @if(selectedUser)
+        <a href="{{ route('search.index', {}, { qs: q ? { q } : {} }) }}" class="btn btn--secondary">
+          @svg('lucide:arrow-left', { width: 15, height: 15 })
+          <span>Voltar aos resultados</span>
+        </a>
+      @end
+    </div>
+
+    {{-- Users Results --}}
+    @if(!selectedUser && q)
+      <section  class="ui-box-90">
+        <div  class="ui-box-11">
+          <h2 class="display-font ui-box-97" >
+            Usuários
+          </h2>
+          <span class="badge">{{ users.length }}</span>
+        </div>
+
+        @if(users.length > 0)
+          <div
+            
+           class="ui-box-98">
+            @each(u in users)
+              <a
+                href="{{ route('profiles.show', { uuid: u.publicId }) }}"
+                class="panel search-user-card"
+              >
+                @if(u.avatarUrl)
+                  <img
+                    src="{{ u.avatarUrl }}"
+                    alt="{{ u.fullName }}"
+                    class="user-pill__avatar user-pill__avatar--img ui-box-99"
+                  />
+                @else
+                  <span class="user-pill__avatar ui-box-99" >
+                    {{ u.initials }}
+                  </span>
+                @end
+                <div  class="ui-box-100">
+                  <div
+                    
+                   class="ui-box-101">
+                    {{ u.fullName }}
+                  </div>
+                  <div  class="ui-box-103">
+                    @if(u.isAdmin)
+                      <span class="badge badge--primary ui-box-79" >Admin</span>
+                    @else
+                      <span class="badge ui-box-79" >Estudante</span>
+                    @end
+                    <span  class="ui-box-20">
+                      {{ u.tracksCount }} {{ u.tracksCount === 1 ? 'trilha' : 'trilhas' }}
+                    </span>
+                  </div>
+                </div>
+              </a>
+            @end
+          </div>
+        @else
+          <div class="panel ui-box-104" >
+            Nenhum usuário encontrado para "{{ q }}".
+          </div>
+        @end
+      </section>
+    @end
+
+    {{-- Tracks Results --}}
+    @if(q || selectedUser)
+      <section  class="ui-box-90">
+        <div  class="ui-box-11">
+          <h2 class="display-font ui-box-97" >
+            Trilhas de Estudo
+          </h2>
+          <span class="badge">{{ tracks.length }}</span>
+        </div>
+
+        @if(tracks.length > 0)
+          <div class="tracks-grid">
+            @each(track in tracks)
+              <a
+                href="{{ route('tracks.show', { uuid: track.publicId }) }}"
+                class="panel ui-box-105" >
+                <div  class="ui-box-106">
+                  @if(track.isPublic)
+                    <span class="badge badge--primary">
+                      @svg('lucide:globe', { width: 12, height: 12 })
+                      <span>Pública</span>
+                    </span>
+                  @else
+                    <span class="badge">
+                      @svg('lucide:lock', { width: 12, height: 12 })
+                      <span>Privada</span>
+                    </span>
+                  @end
+                  <span  class="ui-box-20">
+                    {{ track.totalLessons }} {{ track.totalLessons === 1 ? 'aula' : 'aulas' }}
+                  </span>
+                </div>
+
+                <div>
+                  <h3
+                    class="display-font ui-box-107" >
+                    {{ track.title }}
+                  </h3>
+                  @if(track.description)
+                    <p
+                      
+                     class="ui-box-108">
+                      {{ track.description }}
+                    </p>
+                  @end
+                </div>
+
+                <div
+                  
+                 class="ui-box-109">
+                  <span>Por {{ track.authorName }}</span>
+                  <span  class="ui-box-110">
+                    @if(track.isLocked)
+                      Desbloquear →
+                    @else
+                      Acessar →
+                    @end
+                  </span>
+                </div>
+              </a>
+            @end
+          </div>
+        @else
+          <div class="panel ui-box-104" >
+            Nenhuma trilha encontrada.
+          </div>
+        @end
+      </section>
+    @else
+      <div class="panel ui-box-111" >
+        Digite um termo na barra de busca acima para procurar usuários ou trilhas de estudo.
+      </div>
+    @end
+  </div>
+@end

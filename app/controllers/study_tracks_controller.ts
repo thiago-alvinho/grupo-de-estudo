@@ -1,129 +1,43 @@
-import StudyTrack from '#models/study_track'
-import StudyTrackMember from '#models/study_track_member'
-import LessonProgress from '#models/lesson_progress'
-import LessonNote from '#models/lesson_note'
-import Notification from '#models/notification'
-import User from '#models/user'
+import studyTrackService from '#services/study_track_service'
+import { uuidParamValidator } from '#validators/params'
 import { studyTrackValidator } from '#validators/study_track'
-import hash from '@adonisjs/core/services/hash'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
- * StudyTracksController handles CRUD operations for a user's study tracks
- * and public platform tracks created by administrators, plus individual
- * progress calculation and the YouTube study player.
+ * StudyTracksController handles HTTP requests for study tracks,
+ * delegating domain logic, progress calculation, and pagination to StudyTrackService.
  */
 export default class StudyTracksController {
   /**
-   * List ONLY the study tracks that the currently logged-in user created
-   * or explicitly joined/unlocked (status === 'approved').
+   * List study tracks that the logged-in user created or joined (paginated).
    */
-  async index({ auth, view }: HttpContext) {
+  async index({ auth, request, view }: HttpContext) {
     const user = auth.user!
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
+    const { tracks, paginator, summary } = await studyTrackService.listUserTracks(user, page, 12)
 
-    const approvedMemberships = await StudyTrackMember.query()
-      .where('userId', user.id)
-      .where('status', 'approved')
-    const approvedTrackIds = approvedMemberships.map((m) => m.studyTrackId)
-
-    const tracks = await StudyTrack.query()
-      .where((query) => {
-        query.where('userId', user.id)
-        if (approvedTrackIds.length > 0) {
-          query.orWhereIn('id', approvedTrackIds)
-        }
-      })
-      .preload('user')
-      .preload('lessons', (query) => {
-        query.orderBy('position', 'asc').orderBy('id', 'asc')
-      })
-      .orderBy('createdAt', 'desc')
-
-    const allLessonIds = tracks.flatMap((track) => track.lessons.map((lesson) => lesson.id))
-    const completedProgresses =
-      allLessonIds.length > 0
-        ? await LessonProgress.query().where('userId', user.id).whereIn('lessonId', allLessonIds)
-        : []
-
-    const completedSet = new Set(completedProgresses.map((p) => p.lessonId))
-
-    const tracksWithStats = tracks.map((track) => {
-      const totalLessons = track.lessons.length
-      const completedLessons = track.lessons.filter((l) => completedSet.has(l.id)).length
-      const progressPercent =
-        totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
-      const canManage = track.userId === user.id || user.isAdmin
-
-      return {
-        id: track.id,
-        userId: track.userId,
-        title: track.title,
-        description: track.description,
-        isPublic: track.isPublic,
-        canManage,
-        isLocked: false,
-        memberStatus: track.userId === user.id ? 'owner' : 'approved',
-        hasPassword: Boolean(track.accessPassword),
-        authorName: track.user ? track.user.fullName || track.user.email : null,
-        createdAt: track.createdAt,
-        totalLessons,
-        completedLessons,
-        progressPercent,
-      }
-    })
-
-    const summary = {
-      totalTracks: tracksWithStats.length,
-      totalLessons: tracksWithStats.reduce((acc, t) => acc + t.totalLessons, 0),
-      completedLessons: tracksWithStats.reduce((acc, t) => acc + t.completedLessons, 0),
-    }
+    paginator.baseUrl(request.url())
 
     return view.render('pages/tracks/index', {
-      tracks: tracksWithStats,
+      tracks,
+      paginator,
       summary,
     })
   }
 
   /**
-   * Explore all study tracks created on the platform (public and private),
-   * allowing the user to join public tracks or unlock/request private ones.
+   * Explore all study tracks created on the platform (paginated).
    */
-  async explore({ auth, view }: HttpContext) {
+  async explore({ auth, request, view }: HttpContext) {
     const user = auth.user!
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
+    const { tracks, paginator } = await studyTrackService.exploreTracks(user, page, 12)
 
-    const tracks = await StudyTrack.query()
-      .preload('user')
-      .preload('lessons')
-      .orderBy('createdAt', 'desc')
-
-    const memberships = await StudyTrackMember.query().where('userId', user.id)
-    const membershipMap = new Map(memberships.map((m) => [m.studyTrackId, m.status]))
-
-    const allTracks = tracks.map((track) => {
-      const isOwner = track.userId === user.id
-      const memberStatus = membershipMap.get(track.id) || null
-      const hasJoined = isOwner || memberStatus === 'approved'
-      const isLocked = !track.isPublic && !isOwner && memberStatus !== 'approved' && !user.isAdmin
-
-      return {
-        id: track.id,
-        userId: track.userId,
-        title: track.title,
-        description: track.description,
-        isPublic: track.isPublic,
-        isOwner,
-        hasJoined,
-        isLocked,
-        memberStatus,
-        hasPassword: Boolean(track.accessPassword),
-        authorName: track.user ? track.user.fullName || track.user.email : 'Comunidade',
-        createdAt: track.createdAt,
-        totalLessons: track.lessons.length,
-      }
-    })
+    paginator.baseUrl(request.url())
 
     return view.render('pages/tracks/explore', {
-      tracks: allTracks,
+      tracks,
+      paginator,
     })
   }
 
@@ -136,38 +50,11 @@ export default class StudyTracksController {
 
   /**
    * Store a newly created study track in the database.
-   * Only administrators can create public tracks; students always create private tracks.
    */
   async store({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const { title, description, isPublic, accessPassword } =
-      await request.validateUsing(studyTrackValidator)
-
-    const trackIsPublic = user.isAdmin ? Boolean(isPublic) : false
-    const hashedPassword = !trackIsPublic && accessPassword ? await hash.make(accessPassword) : null
-
-    const track = await StudyTrack.create({
-      userId: user.id,
-      title,
-      description: description || null,
-      isPublic: trackIsPublic,
-      accessPassword: hashedPassword,
-    })
-
-    if (track.isPublic) {
-      const otherUsers = await User.query().whereNot('id', user.id).select('id')
-      if (otherUsers.length > 0) {
-        await Notification.createMany(
-          otherUsers.map((recipient) => ({
-            userId: recipient.id,
-            title: 'Nova trilha pública disponível!',
-            message: `${user.fullName || user.email} publicou a trilha "${track.title}".`,
-            link: `/tracks/${track.id}`,
-            isRead: false,
-          }))
-        )
-      }
-    }
+    const payload = await request.validateUsing(studyTrackValidator)
+    const track = await studyTrackService.createTrack(user, payload)
 
     session.flash(
       'success',
@@ -175,169 +62,52 @@ export default class StudyTracksController {
         ? 'Trilha pública criada com sucesso! Todos os estudantes da plataforma poderão estudar por ela.'
         : 'Trilha privada criada com sucesso! Adicione os vídeos do YouTube abaixo.'
     )
-    return response.redirect().withQs(false).toRoute('tracks.show', { id: track.id })
+    return response.redirect().withQs(false).toRoute('tracks.show', { uuid: track.publicId })
   }
 
   /**
-   * Display a single study track, its unlock/request screen if private and
-   * user is not authorized yet, or its YouTube player and access management.
+   * Display a single study track or its unlock/request screen if private.
    */
   async show({ params, request, view, auth }: HttpContext) {
     const user = auth.user!
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    const result = await studyTrackService.getTrackShowContext(uuid, user, request.input('lesson'))
 
-    const track = await StudyTrack.query()
-      .where('id', params.id)
-      .preload('user')
-      .preload('lessons', (query) => {
-        query.orderBy('position', 'asc').orderBy('id', 'asc')
-      })
-      .firstOrFail()
-
-    const isOwner = track.userId === user.id
-    const canManage = isOwner || user.isAdmin
-
-    const membership = !isOwner
-      ? await StudyTrackMember.query()
-          .where('studyTrackId', track.id)
-          .where('userId', user.id)
-          .first()
-      : null
-
-    const isMember = membership?.status === 'approved'
-    const hasAccess = track.isPublic || canManage || isMember
-
-    if (!hasAccess) {
+    if (result.needsUnlock) {
       return view.render('pages/tracks/unlock', {
-        track,
-        membership,
-        hasPassword: Boolean(track.accessPassword),
-        lessonsCount: track.lessons.length,
+        track: result.track,
+        membership: result.membership,
+        hasPassword: result.hasPassword,
+        lessonsCount: result.lessonsCount,
       })
-    }
-
-    const lessonIds = track.lessons.map((l) => l.id)
-    const progresses =
-      lessonIds.length > 0
-        ? await LessonProgress.query().where('userId', user.id).whereIn('lessonId', lessonIds)
-        : []
-
-    const completedSet = new Set(progresses.map((p) => p.lessonId))
-
-    const lessons = track.lessons.map((lesson, index) => ({
-      id: lesson.id,
-      number: index + 1,
-      title: lesson.title,
-      youtubeUrl: lesson.youtubeUrl,
-      youtubeVideoId: lesson.youtubeVideoId,
-      position: lesson.position,
-      isCompleted: completedSet.has(lesson.id),
-    }))
-
-    const requestedLessonId = Number(request.input('lesson'))
-    const activeLesson =
-      lessons.find((l) => l.id === requestedLessonId) ||
-      lessons.find((l) => !l.isCompleted) ||
-      lessons[0] ||
-      null
-
-    const totalLessons = lessons.length
-    const completedLessons = lessons.filter((l) => l.isCompleted).length
-    const progressPercent =
-      totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0
-
-    let activeNote = ''
-    if (activeLesson) {
-      const noteRecord = await LessonNote.query()
-        .where('userId', user.id)
-        .where('lessonId', activeLesson.id)
-        .first()
-      activeNote = noteRecord?.content || ''
-    }
-
-    let pendingMembers: StudyTrackMember[] = []
-    let approvedMembers: StudyTrackMember[] = []
-
-    if (canManage && !track.isPublic) {
-      const allMembers = await StudyTrackMember.query()
-        .where('studyTrackId', track.id)
-        .preload('user')
-        .orderBy('createdAt', 'desc')
-
-      pendingMembers = allMembers.filter((m) => m.status === 'pending')
-      approvedMembers = allMembers.filter((m) => m.status === 'approved')
-    }
-
-    let transferCandidates: User[] = []
-    if (canManage) {
-      if (user.isAdmin) {
-        const candidateQuery = User.query().whereNot('id', track.userId)
-        if (track.isPublic) {
-          candidateQuery.where('role', 'admin')
-        }
-        transferCandidates = await candidateQuery.orderBy('fullName', 'asc').orderBy('email', 'asc')
-      } else {
-        transferCandidates = approvedMembers
-          .map((m) => m.user)
-          .filter((u) => Boolean(u && u.id !== track.userId))
-      }
     }
 
     return view.render('pages/tracks/show', {
-      track,
-      isOwner,
-      isMember,
-      canManage,
-      lessons,
-      activeLesson,
-      activeNote,
-      totalLessons,
-      completedLessons,
-      progressPercent,
-      pendingMembers,
-      approvedMembers,
-      transferCandidates,
+      track: result.track,
+      isOwner: result.isOwner,
+      isMember: result.isMember,
+      canManage: result.canManage,
+      lessons: result.lessons,
+      activeLesson: result.activeLesson,
+      activeNote: result.activeNote,
+      totalLessons: result.totalLessons,
+      completedLessons: result.completedLessons,
+      progressPercent: result.progressPercent,
+      pendingMembers: result.pendingMembers,
+      approvedMembers: result.approvedMembers,
+      transferCandidates: result.transferCandidates,
     })
   }
 
   /**
    * Show the form for editing an existing study track.
    */
-  async edit({ params, view, auth }: HttpContext) {
+  async edit({ params, request, view, auth }: HttpContext) {
     const user = auth.user!
-    const track = await StudyTrack.query()
-      .where('id', params.id)
-      .where((query) => {
-        if (!user.isAdmin) {
-          query.where('userId', user.id)
-        }
-      })
-      .preload('user')
-      .firstOrFail()
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    const data = await studyTrackService.getTrackForEdit(uuid, user)
 
-    let transferCandidates: User[] = []
-    if (user.isAdmin) {
-      const candidateQuery = User.query().whereNot('id', track.userId)
-      if (track.isPublic) {
-        candidateQuery.where('role', 'admin')
-      }
-      transferCandidates = await candidateQuery.orderBy('fullName', 'asc').orderBy('email', 'asc')
-    } else {
-      const approvedMembers = await StudyTrackMember.query()
-        .where('studyTrackId', track.id)
-        .where('status', 'approved')
-        .preload('user')
-        .orderBy('createdAt', 'desc')
-
-      transferCandidates = approvedMembers
-        .map((m) => m.user)
-        .filter((u) => Boolean(u && u.id !== track.userId))
-    }
-
-    return view.render('pages/tracks/edit', {
-      track,
-      isOwner: track.userId === user.id,
-      transferCandidates,
-    })
+    return view.render('pages/tracks/edit', data)
   }
 
   /**
@@ -345,51 +115,21 @@ export default class StudyTracksController {
    */
   async update({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const track = await StudyTrack.query()
-      .where('id', params.id)
-      .where((query) => {
-        if (!user.isAdmin) {
-          query.where('userId', user.id)
-        }
-      })
-      .firstOrFail()
-
-    const { title, description, isPublic, accessPassword, removePassword } =
-      await request.validateUsing(studyTrackValidator)
-
-    track.title = title
-    track.description = description || null
-    if (user.isAdmin && isPublic !== undefined) {
-      track.isPublic = Boolean(isPublic)
-    }
-
-    if (track.isPublic || removePassword) {
-      track.accessPassword = null
-    } else if (accessPassword) {
-      track.accessPassword = await hash.make(accessPassword)
-    }
-
-    await track.save()
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    const payload = await request.validateUsing(studyTrackValidator)
+    const track = await studyTrackService.updateTrack(uuid, user, payload)
 
     session.flash('success', 'Trilha atualizada com sucesso!')
-    return response.redirect().withQs(false).toRoute('tracks.show', { id: track.id })
+    return response.redirect().withQs(false).toRoute('tracks.show', { uuid: track.publicId })
   }
 
   /**
    * Delete a study track and all its lessons.
    */
-  async destroy({ params, response, auth, session }: HttpContext) {
+  async destroy({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const track = await StudyTrack.query()
-      .where('id', params.id)
-      .where((query) => {
-        if (!user.isAdmin) {
-          query.where('userId', user.id)
-        }
-      })
-      .firstOrFail()
-
-    await track.delete()
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    await studyTrackService.deleteTrack(uuid, user)
 
     session.flash('success', 'Trilha de estudo excluída.')
     return response.redirect().withQs(false).toRoute('tracks.index')

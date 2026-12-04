@@ -2,7 +2,8 @@ import Lesson from '#models/lesson'
 import LessonProgress from '#models/lesson_progress'
 import StudyTrack from '#models/study_track'
 import StudyTrackMember from '#models/study_track_member'
-import { extractYoutubeVideoId, lessonValidator } from '#validators/study_track'
+import { uuidParamValidator } from '#validators/params'
+import { catalogVideoValidator, extractYoutubeVideoId } from '#validators/study_track'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -11,20 +12,19 @@ import type { HttpContext } from '@adonisjs/core/http'
  */
 export default class VideosCatalogController {
   /**
-   * Search and explore videos accessible to the current user (Buscar Vídeos).
+   * Search and explore videos accessible to the current user (paginated).
    */
   async index({ request, view, auth }: HttpContext) {
     const user = auth.user!
     const q = (request.input('q') || '').trim().toLowerCase()
     const trackId = request.input('trackId')
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
-    // Find approved private track memberships for this user
     const approvedMemberships = await StudyTrackMember.query()
       .where('userId', user.id)
       .where('status', 'approved')
     const approvedTrackIds = approvedMemberships.map((m) => m.studyTrackId)
 
-    // Find all tracks accessible to user
     const accessibleTracks = await StudyTrack.query()
       .where((query) => {
         query.where('userId', user.id).orWhere('isPublic', true)
@@ -40,6 +40,7 @@ export default class VideosCatalogController {
     if (accessibleTrackIds.length === 0) {
       return view.render('pages/videos/index', {
         videos: [],
+        paginator: null,
         tracks: [],
         searchTerm: q,
         selectedTrackId: trackId,
@@ -69,9 +70,10 @@ export default class VideosCatalogController {
       })
     }
 
-    const lessons = await query
+    const paginator = await query.paginate(page, 12)
+    paginator.baseUrl(request.url())
+    const lessons = paginator.all()
 
-    // Check completion progress for this user
     const lessonIds = lessons.map((l) => l.id)
     const progresses =
       lessonIds.length > 0
@@ -81,10 +83,12 @@ export default class VideosCatalogController {
 
     const formattedVideos = lessons.map((lesson) => ({
       id: lesson.id,
+      publicId: lesson.publicId,
       title: lesson.title,
       youtubeUrl: lesson.youtubeUrl,
       youtubeVideoId: lesson.youtubeVideoId,
       studyTrackId: lesson.studyTrackId,
+      trackPublicId: lesson.studyTrack?.publicId || '',
       trackTitle: lesson.studyTrack?.title || 'Trilha',
       trackIsPublic: lesson.studyTrack?.isPublic || false,
       authorName:
@@ -95,69 +99,65 @@ export default class VideosCatalogController {
 
     return view.render('pages/videos/index', {
       videos: formattedVideos,
+      paginator,
       tracks: accessibleTracks,
       searchTerm: q,
       selectedTrackId: trackId,
-      totalCount: formattedVideos.length,
+      totalCount: paginator.total,
     })
   }
 
   /**
-   * Detail a video (Detalhar Vídeos):
-   * Opens the dedicated detail page with embedded player, metadata and notes.
+   * Detail a video (Detalhar Vídeos).
    */
-  async show({ params, view, auth, response }: HttpContext) {
+  async show({ params, request, view, auth, response }: HttpContext) {
     const user = auth.user!
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
 
     const lesson = await Lesson.query()
-      .where('id', params.id)
+      .where('publicId', uuid)
       .preload('studyTrack', (query) => {
         query.preload('user')
       })
       .firstOrFail()
 
-    // Ensure user has access to this track (public, owner, admin, or approved member)
     if (!lesson.studyTrack.isPublic && lesson.studyTrack.userId !== user.id && !user.isAdmin) {
-      const approved = await StudyTrackMember.query()
+      const member = await StudyTrackMember.query()
         .where('studyTrackId', lesson.studyTrackId)
         .where('userId', user.id)
         .where('status', 'approved')
         .first()
 
-      if (!approved) {
-        return response.redirect().toRoute('tracks.show', { id: lesson.studyTrackId })
+      if (!member) {
+        return response.redirect().toRoute('tracks.show', { uuid: lesson.studyTrack.publicId })
       }
     }
 
-    const progress = await LessonProgress.query()
-      .where('userId', user.id)
-      .where('lessonId', lesson.id)
-      .first()
-
-    const otherLessons = await Lesson.query()
-      .where('studyTrackId', lesson.studyTrackId)
-      .orderBy('position', 'asc')
+    const [progress, siblingLessons] = await Promise.all([
+      LessonProgress.query().where('userId', user.id).where('lessonId', lesson.id).first(),
+      Lesson.query()
+        .where('studyTrackId', lesson.studyTrackId)
+        .orderBy('position', 'asc')
+        .orderBy('id', 'asc'),
+    ])
 
     return view.render('pages/videos/show', {
       lesson,
       track: lesson.studyTrack,
       isCompleted: Boolean(progress),
-      otherLessons,
+      siblingLessons,
     })
   }
 
   /**
-   * Show direct submission form for a video (Enviar Vídeo).
+   * Display the form to submit a new video to an existing study track.
    */
-  async create({ view, auth }: HttpContext) {
+  async create({ auth, view }: HttpContext) {
     const user = auth.user!
 
-    // Find tracks owned by user (or public tracks if admin)
     const tracks = await StudyTrack.query()
       .where((query) => {
-        if (user.isAdmin) {
-          query.where('userId', user.id).orWhere('isPublic', true)
-        } else {
+        if (!user.isAdmin) {
           query.where('userId', user.id)
         }
       })
@@ -171,7 +171,11 @@ export default class VideosCatalogController {
    */
   async store({ request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const trackId = request.input('studyTrackId')
+    const {
+      studyTrackId: trackId,
+      title,
+      youtubeUrl,
+    } = await request.validateUsing(catalogVideoValidator)
 
     const track = await StudyTrack.query()
       .where('id', trackId)
@@ -182,7 +186,6 @@ export default class VideosCatalogController {
       })
       .firstOrFail()
 
-    const { title, youtubeUrl } = await request.validateUsing(lessonValidator)
     const youtubeVideoId = extractYoutubeVideoId(youtubeUrl)!
 
     const lastLesson = await Lesson.query()
@@ -201,6 +204,6 @@ export default class VideosCatalogController {
     })
 
     session.flash('success', `Vídeo "${lesson.title}" adicionado à trilha "${track.title}"!`)
-    return response.redirect().toRoute('videos.show', { id: lesson.id })
+    return response.redirect().toRoute('videos.show', { uuid: lesson.publicId })
   }
 }

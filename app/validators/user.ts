@@ -24,3 +24,12 @@ export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
 })
+
+/**
+ * Validator to use when updating the authenticated user's profile
+ */
+export const profileValidator = vine.create({
+  fullName: vine.string().trim().minLength(2).maxLength(25).nullable().optional(),
+  status: vine.string().trim().maxLength(140).nullable().optional(),
+  removeAvatar: vine.boolean().optional(),
+})

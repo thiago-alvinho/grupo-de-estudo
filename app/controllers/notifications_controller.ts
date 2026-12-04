@@ -1,4 +1,5 @@
 import Notification from '#models/notification'
+import { idParamValidator } from '#validators/params'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -27,10 +28,11 @@ export default class NotificationsController {
   /**
    * Mark a specific notification as read and optionally redirect to its link.
    */
-  async markAsRead({ params, auth, response, session }: HttpContext) {
+  async markAsRead({ params, request, auth, response, session }: HttpContext) {
     const user = auth.user!
+    const { id } = await request.validateUsing(idParamValidator, { data: params })
     const notification = await Notification.query()
-      .where('id', params.id)
+      .where('id', id)
       .where('userId', user.id)
       .firstOrFail()
 
@@ -64,10 +66,11 @@ export default class NotificationsController {
   /**
    * Delete a notification.
    */
-  async destroy({ params, auth, response, session }: HttpContext) {
+  async destroy({ params, request, auth, response, session }: HttpContext) {
     const user = auth.user!
+    const { id } = await request.validateUsing(idParamValidator, { data: params })
     const notification = await Notification.query()
-      .where('id', params.id)
+      .where('id', id)
       .where('userId', user.id)
       .firstOrFail()
 

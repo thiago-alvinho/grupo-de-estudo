@@ -1,6 +1,7 @@
 import User from '#models/user'
 import Lesson from '#models/lesson'
 import StudyTrack from '#models/study_track'
+import { uuidParamValidator } from '#validators/params'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -9,22 +10,35 @@ import type { HttpContext } from '@adonisjs/core/http'
  */
 export default class BackofficeController {
   /**
-   * List all users registered on the platform with their statistics.
+   * List all users registered on the platform with their statistics (paginated).
    */
-  async users({ view }: HttpContext) {
-    const users = await User.query()
-      .preload('studyTracks')
-      .preload('lessonProgresses')
-      .orderBy('createdAt', 'desc')
+  async users({ request, view }: HttpContext) {
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
+
+    const [paginator, totalUsersResult, totalAdminsResult] = await Promise.all([
+      User.query()
+        .preload('studyTracks')
+        .preload('lessonProgresses')
+        .orderBy('createdAt', 'desc')
+        .paginate(page, 15),
+      User.query().count('* as total'),
+      User.query().where('role', 'admin').count('* as total'),
+    ])
+
+    paginator.baseUrl(request.url())
+
+    const totalUsers = Number(totalUsersResult[0]?.$extras.total || 0)
+    const totalAdmins = Number(totalAdminsResult[0]?.$extras.total || 0)
 
     const stats = {
-      totalUsers: users.length,
-      totalAdmins: users.filter((u) => u.isAdmin).length,
-      totalStudents: users.filter((u) => !u.isAdmin).length,
+      totalUsers,
+      totalAdmins,
+      totalStudents: Math.max(0, totalUsers - totalAdmins),
     }
 
-    const usersWithStats = users.map((u) => ({
+    const usersWithStats = paginator.all().map((u) => ({
       id: u.id,
+      publicId: u.publicId,
       fullName: u.fullName || 'Sem nome informado',
       email: u.email,
       role: u.role,
@@ -37,6 +51,7 @@ export default class BackofficeController {
 
     return view.render('pages/admin/users/index', {
       users: usersWithStats,
+      paginator,
       stats,
     })
   }
@@ -44,9 +59,10 @@ export default class BackofficeController {
   /**
    * Toggle a user's role between 'student' and 'admin'.
    */
-  async toggleRole({ params, auth, response, session }: HttpContext) {
+  async toggleRole({ params, request, auth, response, session }: HttpContext) {
     const currentUser = auth.user!
-    const targetUser = await User.findOrFail(params.id)
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    const targetUser = await User.query().where('publicId', uuid).firstOrFail()
 
     if (currentUser.id === targetUser.id) {
       session.flash('error', 'Você não pode alterar seu próprio nível de acesso.')
@@ -65,11 +81,12 @@ export default class BackofficeController {
   }
 
   /**
-   * List all videos (lessons) registered across the platform with filtering.
+   * List all videos (lessons) registered across the platform with filtering (paginated).
    */
   async videos({ request, view }: HttpContext) {
     const q = (request.input('q') || '').trim().toLowerCase()
     const trackId = request.input('trackId')
+    const page = Math.max(1, Number(request.input('page', 1)) || 1)
 
     const query = Lesson.query()
       .preload('studyTrack', (tQuery) => {
@@ -92,11 +109,13 @@ export default class BackofficeController {
       })
     }
 
-    const [filteredLessons, totalVideosResult, tracks] = await Promise.all([
-      query,
+    const [paginator, totalVideosResult, tracks] = await Promise.all([
+      query.paginate(page, 15),
       Lesson.query().count('* as total'),
       StudyTrack.query().orderBy('title', 'asc'),
     ])
+
+    paginator.baseUrl(request.url())
 
     const stats = {
       totalVideos: Number(totalVideosResult[0]?.$extras.total || 0),
@@ -104,7 +123,8 @@ export default class BackofficeController {
     }
 
     return view.render('pages/admin/lessons/index', {
-      lessons: filteredLessons,
+      lessons: paginator.all(),
+      paginator,
       tracks,
       selectedTrackId: trackId,
       searchTerm: q,
@@ -115,8 +135,9 @@ export default class BackofficeController {
   /**
    * Delete a video directly from the BackOffice.
    */
-  async destroyVideo({ params, response, session }: HttpContext) {
-    const lesson = await Lesson.findOrFail(params.id)
+  async destroyVideo({ params, request, response, session }: HttpContext) {
+    const { uuid } = await request.validateUsing(uuidParamValidator, { data: params })
+    const lesson = await Lesson.query().where('publicId', uuid).firstOrFail()
     const title = lesson.title
     await lesson.delete()
 

@@ -3,7 +3,13 @@ import StudyTrackMember from '#models/study_track_member'
 import Lesson from '#models/lesson'
 import LessonProgress from '#models/lesson_progress'
 import LessonNote from '#models/lesson_note'
-import { extractYoutubeVideoId, lessonValidator } from '#validators/study_track'
+import { trackLessonUuidParamsValidator, trackUuidParamValidator } from '#validators/params'
+import {
+  extractYoutubeVideoId,
+  lessonNoteValidator,
+  lessonValidator,
+  toggleProgressValidator,
+} from '#validators/study_track'
 import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -17,8 +23,9 @@ export default class LessonsController {
    */
   async store({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
+    const { trackUuid } = await request.validateUsing(trackUuidParamValidator, { data: params })
     const track = await StudyTrack.query()
-      .where('id', params.trackId)
+      .where('publicId', trackUuid)
       .where((query) => {
         if (!user.isAdmin) {
           query.where('userId', user.id)
@@ -47,8 +54,8 @@ export default class LessonsController {
     session.flash('success', 'Vídeo adicionado à trilha!')
     return response
       .redirect()
-      .withQs({ lesson: lesson.id })
-      .toRoute('tracks.show', { id: track.id })
+      .withQs({ lesson: lesson.publicId })
+      .toRoute('tracks.show', { uuid: track.publicId })
   }
 
   /**
@@ -56,8 +63,11 @@ export default class LessonsController {
    */
   async update({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
+    const { trackUuid, uuid } = await request.validateUsing(trackLessonUuidParamsValidator, {
+      data: params,
+    })
     const track = await StudyTrack.query()
-      .where('id', params.trackId)
+      .where('publicId', trackUuid)
       .where((query) => {
         if (!user.isAdmin) {
           query.where('userId', user.id)
@@ -66,7 +76,7 @@ export default class LessonsController {
       .firstOrFail()
 
     const lesson = await Lesson.query()
-      .where('id', params.id)
+      .where('publicId', uuid)
       .where('studyTrackId', track.id)
       .firstOrFail()
 
@@ -81,17 +91,20 @@ export default class LessonsController {
     session.flash('success', 'Aula atualizada com sucesso!')
     return response
       .redirect()
-      .withQs({ lesson: lesson.id })
-      .toRoute('tracks.show', { id: track.id })
+      .withQs({ lesson: lesson.publicId })
+      .toRoute('tracks.show', { uuid: track.publicId })
   }
 
   /**
    * Delete a lesson from a study track (owner or admin only).
    */
-  async destroy({ params, response, auth, session }: HttpContext) {
+  async destroy({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
+    const { trackUuid, uuid } = await request.validateUsing(trackLessonUuidParamsValidator, {
+      data: params,
+    })
     const track = await StudyTrack.query()
-      .where('id', params.trackId)
+      .where('publicId', trackUuid)
       .where((query) => {
         if (!user.isAdmin) {
           query.where('userId', user.id)
@@ -100,18 +113,18 @@ export default class LessonsController {
       .firstOrFail()
 
     const lesson = await Lesson.query()
-      .where('id', params.id)
+      .where('publicId', uuid)
       .where('studyTrackId', track.id)
       .firstOrFail()
 
     await lesson.delete()
 
     session.flash('success', 'Aula removida da trilha.')
-    return response.redirect().withQs(false).toRoute('tracks.show', { id: track.id })
+    return response.redirect().withQs(false).toRoute('tracks.show', { uuid: track.publicId })
   }
 
-  private async findAccessibleTrack(trackId: number, userId: number, isAdmin: boolean) {
-    const track = await StudyTrack.findOrFail(trackId)
+  private async findAccessibleTrack(trackUuid: string, userId: number, isAdmin: boolean) {
+    const track = await StudyTrack.query().where('publicId', trackUuid).firstOrFail()
     if (track.isPublic || track.userId === userId || isAdmin) {
       return track
     }
@@ -131,16 +144,18 @@ export default class LessonsController {
    */
   async toggleProgress({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const trackId = Number(params.trackId)
-    const track = await this.findAccessibleTrack(trackId, user.id, user.isAdmin)
+    const { trackUuid, uuid } = await request.validateUsing(trackLessonUuidParamsValidator, {
+      data: params,
+    })
+    const track = await this.findAccessibleTrack(trackUuid, user.id, user.isAdmin)
 
     if (!track) {
       session.flash('error', 'Acesso não autorizado a esta trilha privada.')
-      return response.redirect().toRoute('tracks.show', { id: trackId })
+      return response.redirect().toRoute('tracks.show', { uuid: trackUuid })
     }
 
     const lesson = await Lesson.query()
-      .where('id', params.id)
+      .where('publicId', uuid)
       .where('studyTrackId', track.id)
       .firstOrFail()
 
@@ -161,11 +176,13 @@ export default class LessonsController {
       session.flash('success', 'Aula concluída! Progresso salvo.')
     }
 
-    const activeLessonId = request.input('activeLessonId') || lesson.id
+    const { activeLessonId: validatedActiveLessonId } =
+      await request.validateUsing(toggleProgressValidator)
+    const activeLessonId = validatedActiveLessonId || lesson.publicId
     return response
       .redirect()
       .withQs({ lesson: activeLessonId })
-      .toRoute('tracks.show', { id: track.id })
+      .toRoute('tracks.show', { uuid: track.publicId })
   }
 
   /**
@@ -173,23 +190,26 @@ export default class LessonsController {
    */
   async saveNote({ params, request, response, auth, session }: HttpContext) {
     const user = auth.user!
-    const trackId = Number(params.trackId)
-    const track = await this.findAccessibleTrack(trackId, user.id, user.isAdmin)
+    const { trackUuid, uuid } = await request.validateUsing(trackLessonUuidParamsValidator, {
+      data: params,
+    })
+    const track = await this.findAccessibleTrack(trackUuid, user.id, user.isAdmin)
 
     if (!track) {
       if (request.accepts(['html', 'json']) === 'json' || request.ajax()) {
         return response.forbidden({ error: 'Acesso não autorizado a esta trilha privada.' })
       }
       session.flash('error', 'Acesso não autorizado a esta trilha privada.')
-      return response.redirect().toRoute('tracks.show', { id: trackId })
+      return response.redirect().toRoute('tracks.show', { uuid: trackUuid })
     }
 
     const lesson = await Lesson.query()
-      .where('id', params.id)
+      .where('publicId', uuid)
       .where('studyTrackId', track.id)
       .firstOrFail()
 
-    const content = String(request.input('content', '')).slice(0, 10000)
+    const { content: validatedContent } = await request.validateUsing(lessonNoteValidator)
+    const content = validatedContent ?? ''
 
     await LessonNote.updateOrCreate({ userId: user.id, lessonId: lesson.id }, { content })
 
@@ -202,7 +222,7 @@ export default class LessonsController {
     session.flash('success', 'Anotação salva com sucesso!')
     return response
       .redirect()
-      .withQs({ lesson: lesson.id })
-      .toRoute('tracks.show', { id: track.id })
+      .withQs({ lesson: lesson.publicId })
+      .toRoute('tracks.show', { uuid: track.publicId })
   }
 }

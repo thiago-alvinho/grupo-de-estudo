@@ -1,9 +1,9 @@
 @layouts.app({ title: 'Painel Administrativo — Usuários' })
-  <div style="display: flex; flex-direction: column; gap: 24px;">
+  <div  class="ui-box-38">
     {{-- Header --}}
     <div class="hero-greeting">
       <div>
-        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+        <div  class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:shield', { width: 13, height: 13 })
             <span>Painel Administrativo</span>
@@ -17,112 +17,104 @@
     </div>
     {{-- Stats Row --}}
     <div
-      style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;"
-    >
-      <div class="panel" style="padding: 16px;">
-        <span style="font-size: 13px; color: var(--muted);">Total de Usuários</span>
+      
+     class="ui-box-66">
+      <div class="panel ui-box-41" >
+        <span  class="ui-box-67">Total de Usuários</span>
         <div
-          class="display-font"
-          style="font-size: 28px; font-weight: 700; color: var(--ink); margin-top: 4px;"
-        >
+          class="display-font ui-box-68" >
           {{ stats.totalUsers }}
         </div>
       </div>
-      <div class="panel" style="padding: 16px;">
-        <span style="font-size: 13px; color: var(--muted);">Estudantes</span>
+      <div class="panel ui-box-41" >
+        <span  class="ui-box-67">Estudantes</span>
         <div
-          class="display-font"
-          style="font-size: 28px; font-weight: 700; color: var(--ok); margin-top: 4px;"
-        >
+          class="display-font ui-box-69" >
           {{ stats.totalStudents }}
         </div>
       </div>
-      <div class="panel" style="padding: 16px;">
-        <span style="font-size: 13px; color: var(--muted);">Administradores</span>
+      <div class="panel ui-box-41" >
+        <span  class="ui-box-67">Administradores</span>
         <div
-          class="display-font"
-          style="font-size: 28px; font-weight: 700; color: var(--primary); margin-top: 4px;"
-        >
+          class="display-font ui-box-70" >
           {{ stats.totalAdmins }}
         </div>
       </div>
     </div>
     {{-- Users Table --}}
-    <div class="panel" style="padding: 0; overflow: hidden;">
-      <div style="overflow-x: auto;">
-        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+    <div class="panel ui-box-49" >
+      <div  class="ui-box-50">
+        <table  class="ui-box-51">
           <thead>
-            <tr style="background: var(--elevated); border-bottom: 1px solid var(--line);">
-              <th style="padding: 12px 16px; font-weight: 600; color: var(--muted); width: 60px;">
+            <tr  class="ui-box-52">
+              <th  class="ui-box-71">
                 ID
               </th>
-              <th style="padding: 12px 16px; font-weight: 600; color: var(--muted);">
+              <th  class="ui-box-54">
                 Nome e E-mail
               </th>
-              <th style="padding: 12px 16px; font-weight: 600; color: var(--muted);">Papel</th>
-              <th style="padding: 12px 16px; font-weight: 600; color: var(--muted);">
+              <th  class="ui-box-54">Papel</th>
+              <th  class="ui-box-54">
                 Trilhas Criadas
               </th>
-              <th style="padding: 12px 16px; font-weight: 600; color: var(--muted);">
+              <th  class="ui-box-54">
                 Aulas Concluídas
               </th>
               <th
-                style="padding: 12px 16px; font-weight: 600; color: var(--muted); text-align: right;"
-              >
+                
+               class="ui-box-55">
                 Ações
               </th>
             </tr>
           </thead>
           <tbody>
             @each(u in users)
-              <tr style="border-bottom: 1px solid var(--line);">
+              <tr  class="ui-box-56">
                 <td
-                  style="padding: 12px 16px; font-family: var(--mono); font-size: 13px; color: var(--muted);"
-                >
+                  
+                 class="ui-box-72">
                   #{{ u.id }}
                 </td>
-                <td style="padding: 12px 16px;">
-                  <div style="display: flex; align-items: center; gap: 10px;">
+                <td  class="ui-box-57">
+                  <div  class="ui-box-16">
                     <span
-                      class="user-pill__avatar"
-                      style="width: 32px; height: 32px; font-size: 12px;"
-                    >
+                      class="user-pill__avatar ui-box-73" >
                       {{ u.initials }}
                     </span>
                     <div>
-                      <div style="font-weight: 600; color: var(--ink);">{{ u.fullName }}</div>
-                      <div style="font-size: 12.5px; color: var(--muted);">{{ u.email }}</div>
+                      <div  class="ui-box-60">{{ u.fullName }}</div>
+                      <div  class="ui-box-74">{{ u.email }}</div>
                     </div>
                   </div>
                 </td>
-                <td style="padding: 12px 16px;">
+                <td  class="ui-box-57">
                   @if(u.isAdmin)
-                    <span class="badge badge--primary" style="font-weight: 600;">
+                    <span class="badge badge--primary ui-box-75" >
                       @svg('lucide:shield-check', { width: 12, height: 12 })
                       <span>Administrador</span>
                     </span>
                   @else
-                    <span class="badge" style="color: var(--muted);">
+                    <span class="badge ui-box-76" >
                       @svg('lucide:graduation-cap', { width: 12, height: 12 })
                       <span>Estudante</span>
                     </span>
                   @end
                 </td>
-                <td style="padding: 12px 16px; font-weight: 500;">
+                <td  class="ui-box-77">
                   {{ u.tracksCount }}
                   {{ u.tracksCount === 1 ? 'trilha' : 'trilhas' }}
                 </td>
-                <td style="padding: 12px 16px; font-weight: 500; color: var(--ok);">
+                <td  class="ui-box-78">
                   {{ u.completedLessonsCount }}
                   {{ u.completedLessonsCount === 1 ? 'aula' : 'aulas' }}
                 </td>
-                <td style="padding: 12px 16px; text-align: right;">
+                <td  class="ui-box-64">
                   @if(u.id !== auth.user.id)
                     @form({
                       route: 'admin.users.toggle_role',
-                      routeParams: { id: u.id },
+                      routeParams: { uuid: u.publicId },
                       method: 'POST',
-                      style: 'display: inline;',
+                      class: 'inline-form',
                     })
                       <button
                         type="submit"
@@ -139,7 +131,7 @@
                       </button>
                     @end
                   @else
-                    <span class="badge" style="font-size: 11px;">(Sua conta)</span>
+                    <span class="badge ui-box-79" >(Sua conta)</span>
                   @end
                 </td>
               </tr>
@@ -148,5 +140,6 @@
         </table>
       </div>
     </div>
+    @!pagination({ paginator })
   </div>
 @end

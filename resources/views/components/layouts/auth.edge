@@ -15,6 +15,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ pageTitle }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -48,8 +49,8 @@
         <div class="auth-glow-top"></div>
         <div class="auth-glow-bottom"></div>
 
-        <div style="position: relative; z-index: 1; max-width: 460px;">
-          <span class="badge badge--primary" style="margin-bottom: 14px;">
+        <div  class="ui-box-9">
+          <span class="badge badge--primary ui-box-10" >
             @svg('lucide:graduation-cap', { width: 14, height: 14 })
             <span>Comunidade Acadêmica Colaborativa</span>
           </span>
@@ -61,19 +62,17 @@
 
         <div>
           <div class="auth-showcase-card">
-            <div class="track-card__badges" style="margin-bottom: 14px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="track-card__badges ui-box-10" >
+              <div  class="ui-box-11">
                 <span class="badge badge--primary">Trilha em Destaque</span>
                 <span class="badge">Privada</span>
               </div>
               <span
-                class="mono"
-                style="font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px;"
-              >
+                class="mono ui-box-12" >
                 @svg('lucide:play-circle', {
                   width: 15,
                   height: 15,
-                  style: 'color: var(--primary);',
+                  class: 'ui-box-1',
                 })
                 
                 
@@ -91,10 +90,10 @@
               </span>
             </div>
 
-            <h3 class="display-font" style="font-size: 18px; font-weight: 600; margin-bottom: 6px;">
+            <h3 class="display-font ui-box-13" >
               Cálculo I — Limites, Derivadas e Aplicações
             </h3>
-            <p style="font-size: 13px; color: var(--muted); margin-bottom: 18px;">
+            <p  class="ui-box-14">
               Playlist curada com os melhores conteúdos didáticos sobre fundamentos do cálculo diferencial para engenharia e exatas.
             </p>
 
@@ -104,48 +103,46 @@
                 <span class="progress__pct progress__pct--ok">75% concluído</span>
               </div>
               <div class="progress__bar">
-                <div class="progress__fill" style="width: 75%;"></div>
+                <div class="progress__fill ui-box-15" ></div>
               </div>
             </div>
 
             <div class="auth-showcase-next">
-              <div style="display: flex; align-items: center; gap: 10px;">
+              <div  class="ui-box-16">
                 <span
-                  style="width: 28px; height: 28px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); display: inline-grid; place-items: center;"
-                >
+                  
+                 class="ui-box-17">
                   @svg('lucide:play', { width: 13, height: 13 })
                 </span>
                 <div>
                   <span
-                    class="mono"
-                    style="display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase;"
-                  >
+                    class="mono ui-box-18" >
                     Próxima aula
                   </span>
-                  <span style="font-size: 13px; font-weight: 600; color: var(--ink);">
+                  <span  class="ui-box-19">
                     Aula 10: Regra da Cadeia
                   </span>
                 </div>
               </div>
-              <span class="mono" style="font-size: 12px; color: var(--muted);">18:40</span>
+              <span class="mono ui-box-20" >18:40</span>
             </div>
           </div>
 
           <div class="auth-kpi-row">
             <div class="auth-kpi-pill">
-              <span style="font-size: 16px;">🔥</span>
-              <span class="mono" style="font-size: 13px; font-weight: 700;">14 dias</span>
-              <span style="font-size: 11px; color: var(--muted);">constância</span>
+              <span  class="ui-box-21">🔥</span>
+              <span class="mono ui-box-22" >14 dias</span>
+              <span  class="ui-box-23">constância</span>
             </div>
             <div class="auth-kpi-pill">
-              <span style="font-size: 16px;">⚡</span>
-              <span class="mono" style="font-size: 13px; font-weight: 700;">84%</span>
-              <span style="font-size: 11px; color: var(--muted);">retenção média</span>
+              <span  class="ui-box-21">⚡</span>
+              <span class="mono ui-box-22" >84%</span>
+              <span  class="ui-box-23">retenção média</span>
             </div>
             <div class="auth-kpi-pill">
-              <span style="font-size: 16px;">👥</span>
-              <span class="mono" style="font-size: 13px; font-weight: 700;">+2.400</span>
-              <span style="font-size: 11px; color: var(--muted);">estudantes</span>
+              <span  class="ui-box-21">👥</span>
+              <span class="mono ui-box-22" >+2.400</span>
+              <span  class="ui-box-23">estudantes</span>
             </div>
           </div>
         </div>
@@ -154,16 +151,14 @@
           @svg('lucide:quote', {
             width: 20,
             height: 20,
-            style: 'color: var(--primary); flex: none; margin-top: 2px;',
+            class: 'ui-box-8',
           })
           <div>
-            <p style="font-size: 13px; color: var(--ink-2); font-style: italic;">
+            <p  class="ui-box-24">
               "A constância supera a intensidade. Uma aula por dia transforma o seu aprendizado."
             </p>
             <span
-              class="mono"
-              style="display: block; font-size: 10.5px; color: var(--muted); margin-top: 4px; text-transform: uppercase;"
-            >
+              class="mono ui-box-25" >
               Metodologia Grupo de Estudo
             </span>
           </div>

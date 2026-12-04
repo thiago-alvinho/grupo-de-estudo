@@ -42,16 +42,7 @@ export class LessonProgressSchema extends BaseModel {
 }
 
 export class LessonSchema extends BaseModel {
-  static $columns = [
-    'createdAt',
-    'id',
-    'position',
-    'studyTrackId',
-    'title',
-    'updatedAt',
-    'youtubeUrl',
-    'youtubeVideoId',
-  ] as const
+  static $columns = ['createdAt', 'id', 'position', 'publicId', 'studyTrackId', 'title', 'updatedAt', 'youtubeUrl', 'youtubeVideoId'] as const
   $columns = LessonSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -59,6 +50,8 @@ export class LessonSchema extends BaseModel {
   declare id: number
   @column()
   declare position: number
+  @column()
+  declare publicId: string | null
   @column()
   declare studyTrackId: number
   @column()
@@ -72,16 +65,7 @@ export class LessonSchema extends BaseModel {
 }
 
 export class NotificationSchema extends BaseModel {
-  static $columns = [
-    'createdAt',
-    'id',
-    'isRead',
-    'link',
-    'message',
-    'title',
-    'updatedAt',
-    'userId',
-  ] as const
+  static $columns = ['createdAt', 'id', 'isRead', 'link', 'message', 'title', 'updatedAt', 'userId'] as const
   $columns = NotificationSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -119,16 +103,7 @@ export class StudyTrackMemberSchema extends BaseModel {
 }
 
 export class StudyTrackSchema extends BaseModel {
-  static $columns = [
-    'accessPassword',
-    'createdAt',
-    'description',
-    'id',
-    'isPublic',
-    'title',
-    'updatedAt',
-    'userId',
-  ] as const
+  static $columns = ['accessPassword', 'createdAt', 'description', 'id', 'isPublic', 'publicId', 'title', 'updatedAt', 'userId'] as const
   $columns = StudyTrackSchema.$columns
   @column()
   declare accessPassword: string | null
@@ -141,6 +116,8 @@ export class StudyTrackSchema extends BaseModel {
   @column()
   declare isPublic: boolean
   @column()
+  declare publicId: string | null
+  @column()
   declare title: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
@@ -149,16 +126,10 @@ export class StudyTrackSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = [
-    'createdAt',
-    'email',
-    'fullName',
-    'id',
-    'password',
-    'role',
-    'updatedAt',
-  ] as const
+  static $columns = ['avatarUrl', 'createdAt', 'email', 'fullName', 'id', 'password', 'publicId', 'role', 'status', 'updatedAt'] as const
   $columns = UserSchema.$columns
+  @column()
+  declare avatarUrl: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()
@@ -170,7 +141,11 @@ export class UserSchema extends BaseModel {
   @column({ serializeAs: null })
   declare password: string
   @column()
+  declare publicId: string | null
+  @column()
   declare role: string
+  @column()
+  declare status: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

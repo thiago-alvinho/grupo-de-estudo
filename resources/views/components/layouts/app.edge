@@ -1,5 +1,4 @@
 @let(pageTitle = $props.get('title'))
-@let(breadcrumb = $props.get('breadcrumb'))
 <!DOCTYPE html>
 <html
   lang="pt-BR"
@@ -14,6 +13,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ pageTitle ? `${pageTitle} — Grupo de Estudo` : 'Grupo de Estudo' }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,7 +24,7 @@
     @stack('dumper')
   </head>
   <body>
-    @!navbar({ breadcrumb })
+    @!navbar()
 
     <main class="app-main">{{{ await $slots.main() }}}</main>
 
@@ -73,28 +73,28 @@
         style="position: fixed; bottom: 24px; right: 24px; z-index: 90; max-width: 360px; width: calc(100vw - 32px); background: var(--card); border: 1px solid var(--primary); border-left: 4px solid var(--primary); border-radius: var(--r-lg); box-shadow: var(--shadow-md); padding: 14px 16px;"
       >
         <div
-          style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;"
-        >
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          
+         class="ui-box-2">
+          <div  class="ui-box-3">
             <div
-              style="display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; color: var(--ink);"
-            >
+              
+             class="ui-box-4">
               @svg('lucide:bell-ring', {
                 width: 15,
                 height: 15,
-                style: 'color: var(--primary);',
+                class: 'ui-box-1',
               })
               <span x-text="toast?.title"></span>
             </div>
             <p
-              style="font-size: 12.5px; color: var(--ink-2); margin: 0; line-height: 1.45;"
+              
               x-text="toast?.message"
-            ></p>
+             class="ui-box-5"></p>
             <template x-if="toast?.link">
               <a
                 :href="toast.link"
-                style="font-size: 12px; font-weight: 600; color: var(--primary); margin-top: 4px; text-decoration: none;"
-              >
+                
+               class="ui-box-6">
                 Ver agora →
               </a>
             </template>
@@ -102,9 +102,9 @@
           <button
             type="button"
             x-on:click="toast = null"
-            style="background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 2px;"
+            
             aria-label="Fechar aviso"
-          >
+           class="ui-box-7">
             @svg('lucide:x', { width: 15, height: 15 })
           </button>
         </div>

@@ -1,30 +1,26 @@
 @layouts.marketing()
   <main
-    class="app-main"
-    style="justify-content: center; align-items: center; text-align: center; padding: 64px 24px;"
-  >
+    class="app-main ui-box-83" >
     <div
-      style="max-width: 680px; display: flex; flex-direction: column; align-items: center; gap: 20px;"
-    >
+      
+     class="ui-box-84">
       <span class="badge badge--primary">
         @svg('lucide:sparkles', { width: 14, height: 14 })
         <span>Plataforma Colaborativa de Estudos</span>
       </span>
 
       <h1
-        class="display-font"
-        style="font-size: clamp(32px, 5vw, 48px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;"
-      >
+        class="display-font ui-box-85" >
         Transforme vídeos do YouTube em trilhas de estudo organizadas
       </h1>
 
-      <p style="font-size: 16.5px; color: var(--muted); max-width: 560px; line-height: 1.6;">
+      <p  class="ui-box-86">
         Monte suas playlists de estudo, acompanhe seu progresso aula a aula, faça anotações e prepare-se para estudar em salas sincronizadas com seus amigos.
       </p>
 
       <div
-        style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px;"
-      >
+        
+       class="ui-box-87">
         @if(auth?.user)
           @link({ route: 'tracks.index', class: 'btn btn--primary' })
             @svg('lucide:compass', { width: 17, height: 17 })

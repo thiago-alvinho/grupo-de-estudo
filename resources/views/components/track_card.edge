@@ -43,7 +43,7 @@
     </div>
     @link({
       route: 'tracks.show',
-      routeParams: { id: track.id },
+      routeParams: { uuid: track.publicId },
       class: 'track-card__title',
     })
       {{ track.title }}
@@ -51,14 +51,14 @@
     @if(track.description)
       <p class="track-card__desc">{{ track.description }}</p>
     @else
-      <p class="track-card__desc" style="color: var(--subtle);">
+      <p class="track-card__desc ui-box-33" >
         Trilha organizada com videoaulas do YouTube e acompanhamento de progresso individual.
       </p>
     @end
     @if(track.isLocked)
       <div
-        style="margin-top: 20px; padding: 10px 12px; border-radius: var(--r); background: var(--elevated); border: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 8px;"
-      >
+        
+       class="ui-box-34">
         @svg('lucide:key-round', { width: 14, height: 14 })
         @if(track.memberStatus === 'pending')
           <span>Solicitação enviada — aguardando aprovação do dono</span>
@@ -69,10 +69,10 @@
         @end
       </div>
     @else
-      <div class="progress" style="margin-top: 20px;">
+      <div class="progress ui-box-35" >
         <div class="progress__meta {{ isComplete ? 'progress__meta--ok' : '' }}">
           @if(isComplete)
-            <span style="display: inline-flex; align-items: center; gap: 5px;">
+            <span  class="ui-box-36">
               @svg('lucide:check-check', { width: 15, height: 15 })
               
               
@@ -113,7 +113,7 @@
   <div class="track-card__footer">
     @link({
       route: 'tracks.show',
-      routeParams: { id: track.id },
+      routeParams: { uuid: track.publicId },
       class: track.isLocked
         ? 'btn btn--secondary btn--sm'
         : isComplete
@@ -130,7 +130,7 @@
           }}
         </span>
       @elseif(isComplete)
-        @svg('lucide:rotate-ccw', { width: 15, height: 15, style: 'color: var(--ok);' })
+        @svg('lucide:rotate-ccw', { width: 15, height: 15, class: 'ui-box-32' })
         <span>Revisar Conteúdo</span>
       @elseif(track.completedLessons > 0)
         @svg('lucide:play', { width: 15, height: 15 })
@@ -145,7 +145,7 @@
       @if(track.canManage)
         @link({
           route: 'tracks.edit',
-          routeParams: { id: track.id },
+          routeParams: { uuid: track.publicId },
           class: 'iconbtn',
           title: 'Editar trilha',
         })
@@ -153,21 +153,20 @@
         @end
         @form({
           route: 'tracks.destroy',
-          routeParams: { id: track.id },
+          routeParams: { uuid: track.publicId },
           onsubmit:
             "return confirm('Tem certeza que deseja excluir esta trilha e todas as suas aulas?');",
         })
           <button
             type="submit"
-            class="iconbtn"
-            style="color: var(--danger);"
-            title="Excluir trilha"
-          >
+            class="iconbtn ui-box-37"
+            
+            title="Excluir trilha" >
             @svg('lucide:trash-2', { width: 15, height: 15 })
           </button>
         @end
       @else
-        <span class="mono" style="font-size: 11px; color: var(--muted);">
+        <span class="mono ui-box-23" >
           {{ track.authorName || 'Comunidade' }}
         </span>
       @end

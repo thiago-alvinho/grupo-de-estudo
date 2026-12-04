@@ -1,5 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import { StudyTrackSchema } from '#database/schema'
-import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
+import { beforeCreate, belongsTo, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
 import Lesson from '#models/lesson'
@@ -10,6 +11,15 @@ import StudyTrackMember from '#models/study_track_member'
  * (private study track, optionally shared by password or approval) or public track.
  */
 export default class StudyTrack extends StudyTrackSchema {
+  declare publicId: string
+
+  @beforeCreate()
+  static assignPublicId(track: StudyTrack) {
+    if (!track.publicId) {
+      track.publicId = randomUUID()
+    }
+  }
+
   @belongsTo(() => User)
   declare user: BelongsTo<typeof User>
 

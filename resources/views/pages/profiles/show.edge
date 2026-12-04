@@ -1,0 +1,315 @@
+@layouts.app({ title: profileUser.fullName || 'Perfil' })
+  @let(displayName = profileUser.fullName || (profileUser.isAdmin ? 'Administrador' : 'Estudante'))
+  @let(initialModal = flashMessages.has('errors.fullName') ? 'name' : flashMessages.has('errors.status') ? 'status' : '')
+
+  <div class="ui-box-38">
+    <div
+      x-data="profileEditor"
+      x-on:keydown.escape.window="closeEdit()"
+      data-initial-modal="{{ initialModal }}"
+      data-name="{{ old('fullName', profileUser.fullName || '') }}"
+      data-status="{{ old('status', profileUser.status || '') }}"
+    >
+      <section class="panel panel--padded profile-hero">
+        <div class="profile-hero__identity">
+          <div class="profile-avatar-box">
+            <div class="profile-avatar-lg">
+              @if(profileUser.avatarUrl)
+                <img
+                  src="{{ profileUser.avatarUrl }}"
+                  alt="Foto de {{ displayName }}"
+                  class="profile-avatar-lg__img"
+                />
+              @else
+                <span>{{ profileUser.initials }}</span>
+              @end
+            </div>
+
+            @if(isOwnProfile)
+              <button
+                type="button"
+                class="profile-avatar-edit-btn"
+                x-on:click="openEdit('avatar')"
+                title="Alterar foto de perfil"
+                aria-label="Alterar foto de perfil"
+              >
+                @svg('lucide:pencil', { width: 13, height: 13 })
+              </button>
+            @end
+          </div>
+
+          <div class="profile-hero__meta">
+            <div class="profile-hero__name-row">
+              <div class="profile-hero__name-group">
+                <h1 class="profile-hero__name">{{ displayName }}</h1>
+                @if(isOwnProfile)
+                  <button
+                    type="button"
+                    class="profile-inline-edit-btn"
+                    x-on:click="openEdit('name')"
+                    title="Alterar nome de exibição"
+                    aria-label="Alterar nome de exibição"
+                  >
+                    @svg('lucide:pencil', { width: 14, height: 14 })
+                  </button>
+                @end
+              </div>
+              @if(profileUser.isAdmin)
+                <span class="badge badge--primary">Admin</span>
+              @else
+                <span class="badge">Estudante</span>
+              @end
+              @if(isOwnProfile)
+                <span class="badge badge--ok">Seu perfil</span>
+              @end
+            </div>
+
+            <div class="profile-hero__status-row">
+              @if(profileUser.status)
+                <p class="profile-hero__status">{{ profileUser.status }}</p>
+              @else
+                <p class="profile-hero__status profile-hero__status--empty">
+                  {{ isOwnProfile ? 'Nenhum status definido.' : 'Nenhum status definido.' }}
+                </p>
+              @end
+              @if(isOwnProfile)
+                <button
+                  type="button"
+                  class="profile-inline-edit-btn"
+                  x-on:click="openEdit('status')"
+                  title="Alterar status"
+                  aria-label="Alterar status"
+                >
+                  @svg('lucide:pencil', { width: 14, height: 14 })
+                </button>
+              @end
+            </div>
+
+            <div class="profile-hero__stats">
+              <span>
+                @svg('lucide:book-open', { width: 14, height: 14 })
+                {{ totalTracks }} {{ totalTracks === 1 ? 'trilha visível' : 'trilhas visíveis' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if(isOwnProfile)
+        <div
+          class="flash-overlay"
+          x-show="editField !== ''"
+          x-cloak
+          x-transition.opacity.duration.150ms
+          x-on:click.self="closeEdit()"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div class="profile-modal-card">
+            <div class="profile-modal-card__header">
+              <h2
+                class="profile-modal-card__title"
+                x-text="
+                  editField === 'name'
+                    ? 'Alterar nome de exibição'
+                    : editField === 'status'
+                      ? 'Alterar status'
+                      : 'Alterar foto de perfil'
+                "
+              ></h2>
+              <button
+                type="button"
+                class="profile-modal-card__close"
+                x-on:click="closeEdit()"
+                aria-label="Fechar"
+              >
+                @svg('lucide:x', { width: 18, height: 18 })
+              </button>
+            </div>
+
+            <form
+              x-ref="profileForm"
+              action="{{ route('profiles.update') }}?_method=PUT"
+              method="POST"
+              enctype="multipart/form-data"
+              x-on:submit.prevent="submitForm($event)"
+            >
+              {{ csrfField() }}
+              <input type="hidden" name="removeAvatar" x-bind:value="removeAvatarFlag ? 'true' : ''" />
+
+              <template x-if="editField === 'name'">
+                <div class="field">
+                  <input
+                    id="profile-full-name"
+                    type="text"
+                    name="fullName"
+                    x-model="nameText"
+                    maxlength="25"
+                    placeholder="Seu nome completo"
+                    aria-label="Nome de exibição"
+                    class="profile-modal-input"
+                    required
+                  />
+                  <div class="profile-modal-counter-row">
+                    <span class="ui-box-20" x-text="nameText.length + '/25'"></span>
+                  </div>
+                  @inputError('fullName')
+                    <p class="field__error">{{ $messages.join(', ') }}</p>
+                  @end
+                </div>
+              </template>
+
+              <template x-if="editField === 'status'">
+                <div class="field">
+                  <input
+                    id="profile-status"
+                    type="text"
+                    name="status"
+                    x-model="statusText"
+                    maxlength="140"
+                    placeholder="Ex: Estudando Arquitetura Web e AdonisJS..."
+                    aria-label="Status"
+                    class="profile-modal-input"
+                  />
+                  <div class="profile-modal-counter-row">
+                    <span class="ui-box-20" x-text="statusText.length + '/140'"></span>
+                  </div>
+                  @inputError('status')
+                    <p class="field__error">{{ $messages.join(', ') }}</p>
+                  @end
+                </div>
+              </template>
+
+              <template x-if="editField === 'avatar'">
+                <div class="field">
+                  <div class="profile-avatar-upload">
+                    @if(profileUser.avatarUrl)
+                      <img
+                        x-show="!previewSrc"
+                        src="{{ profileUser.avatarUrl }}"
+                        alt="Foto atual"
+                        class="profile-avatar-preview"
+                      />
+                    @end
+                    <div class="profile-modal-input profile-file-picker">
+                      <input
+                        id="profile-avatar"
+                        type="file"
+                        name="avatar"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        aria-label="Foto de perfil"
+                        class="profile-file-input-hidden"
+                        x-on:change="onFileChange($event)"
+                      />
+                      <label for="profile-avatar" class="btn btn--secondary btn--sm profile-file-picker__btn">
+                        @svg('lucide:image', { width: 14, height: 14 })
+                        <span>Escolher foto</span>
+                      </label>
+                      <span
+                        class="profile-file-picker__name"
+                        x-text="selectedFileName || 'Nenhuma foto selecionada'"
+                      ></span>
+                    </div>
+                  </div>
+                  <p class="ui-box-20">JPG, PNG, WEBP ou GIF até 2MB.</p>
+
+                  <template x-if="previewSrc">
+                    <div class="profile-cropper">
+                      <div
+                        class="profile-cropper__frame"
+                        x-on:pointerdown="onPointerDown($event)"
+                        x-on:pointermove="onPointerMove($event)"
+                        x-on:pointerup="onPointerUp()"
+                        x-on:pointercancel="onPointerUp()"
+                      >
+                        <img
+                          x-bind:src="previewSrc"
+                          x-bind:style="cropImageStyle()"
+                          alt="Pré-visualização do recorte"
+                          class="profile-cropper__img"
+                          draggable="false"
+                        />
+                      </div>
+                      <div class="profile-cropper__controls">
+                        @svg('lucide:zoom-out', { width: 15, height: 15 })
+                        <input
+                          type="range"
+                          min="1"
+                          max="3"
+                          step="0.05"
+                          x-model.number="zoom"
+                          x-on:input="onZoomInput()"
+                          aria-label="Ajustar zoom da foto"
+                          class="profile-cropper__slider"
+                        />
+                        @svg('lucide:zoom-in', { width: 15, height: 15 })
+                      </div>
+                      <p class="profile-cropper__hint">Arraste a foto para enquadrar e ajuste o zoom.</p>
+                    </div>
+                  </template>
+                </div>
+              </template>
+
+              <div class="profile-modal-card__actions profile-modal-card__actions--split">
+                @if(profileUser.avatarUrl)
+                  <button
+                    type="button"
+                    class="btn btn--sm profile-delete-photo-btn"
+                    x-show="editField === 'avatar'"
+                    x-on:click="deleteAvatar($refs.profileForm)"
+                  >
+                    @svg('lucide:trash-2', { width: 14, height: 14 })
+                    <span>Apagar foto</span>
+                  </button>
+                @end
+                <div class="profile-modal-card__actions-right">
+                  <button
+                    type="button"
+                    class="btn btn--secondary btn--sm"
+                    x-on:click="closeEdit()"
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn--primary btn--sm">
+                    @svg('lucide:save', { width: 15, height: 15 })
+                    <span>Salvar</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      @end
+    </div>
+
+    <section>
+      <div class="profile-section-header">
+        <h2 class="profile-section-title">
+          {{ isOwnProfile ? 'Minhas Trilhas' : 'Trilhas de ' + displayName }}
+        </h2>
+        <span class="badge">{{ totalTracks }}</span>
+      </div>
+
+      @if(tracks.length > 0)
+        <div class="tracks-grid">
+          @each(track in tracks)
+            @!trackCard({ track })
+          @end
+        </div>
+        @!pagination({ paginator })
+      @else
+        <div class="empty-state">
+          <div class="empty-state__icon">
+            @svg('lucide:book-open', { width: 28, height: 28 })
+          </div>
+          <h3 class="empty-state__title">Nenhuma trilha disponível</h3>
+          <p class="empty-state__sub">
+            {{ isOwnProfile
+              ? 'Você ainda não criou nenhuma trilha de estudo.'
+              : 'Este usuário ainda não possui trilhas públicas ou compartilhadas com você.' }}
+          </p>
+        </div>
+      @end
+    </section>
+  </div>
+@end

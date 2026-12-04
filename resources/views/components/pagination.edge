@@ -1,0 +1,38 @@
+@if(paginator && paginator.hasPages)
+  <nav class="pagination" aria-label="Paginação">
+    <div class="pagination__info">
+      Página {{ paginator.currentPage }} de {{ paginator.lastPage }} ({{ paginator.total }} itens)
+    </div>
+    <div class="pagination__controls">
+      @if(paginator.currentPage > 1)
+        <a href="{{ paginator.getPreviousPageUrl() }}" class="btn btn--secondary btn--sm">
+          ← Anterior
+        </a>
+      @else
+        <span class="btn btn--secondary btn--sm pagination__disabled" aria-disabled="true">
+          ← Anterior
+        </span>
+      @endif
+
+      @each(anchor in paginator.getUrlsForRange(1, paginator.lastPage))
+        <a
+          href="{{ anchor.url }}"
+          class="btn btn--sm {{ anchor.isActive ? 'btn--primary' : 'btn--ghost' }}"
+          aria-current="{{ anchor.isActive ? 'page' : 'false' }}"
+        >
+          {{ anchor.page }}
+        </a>
+      @end
+
+      @if(paginator.hasMorePages)
+        <a href="{{ paginator.getNextPageUrl() }}" class="btn btn--secondary btn--sm">
+          Próxima →
+        </a>
+      @else
+        <span class="btn btn--secondary btn--sm pagination__disabled" aria-disabled="true">
+          Próxima →
+        </span>
+      @endif
+    </div>
+  </nav>
+@endif

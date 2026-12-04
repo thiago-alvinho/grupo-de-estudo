@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { UserSchema } from '#database/schema'
 import hash from '@adonisjs/core/services/hash'
 import { compose } from '@adonisjs/core/helpers'
@@ -14,10 +15,15 @@ import Notification from '#models/notification'
  * through the withAuthFinder mixin.
  */
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
+  declare publicId: string
+
   @beforeCreate()
   static assignDefaultRole(user: User) {
     if (!user.role) {
       user.role = 'student'
+    }
+    if (!user.publicId) {
+      user.publicId = randomUUID()
     }
   }
 

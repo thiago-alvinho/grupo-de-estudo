@@ -83,3 +83,42 @@ export const lessonValidator = vine.create({
   title: vine.string().trim().minLength(2).maxLength(150),
   youtubeUrl: vine.string().trim().maxLength(500).use(youtubeUrlRule()),
 })
+
+/**
+ * Validator for submitting a video via the Videos Catalog.
+ */
+export const catalogVideoValidator = vine.create({
+  studyTrackId: vine.number().positive().withoutDecimals(),
+  title: vine.string().trim().minLength(2).maxLength(150),
+  youtubeUrl: vine.string().trim().maxLength(500).use(youtubeUrlRule()),
+})
+
+/**
+ * Validator for unlocking a private StudyTrack with a password.
+ */
+export const unlockTrackValidator = vine.create({
+  password: vine.string().trim().minLength(1).maxLength(100),
+})
+
+/**
+ * Validator for transferring StudyTrack ownership.
+ */
+export const transferOwnershipValidator = vine.create({
+  newOwnerId: vine.number().positive().withoutDecimals().nullable().optional(),
+  newOwnerEmail: vine.string().trim().email().maxLength(254).nullable().optional(),
+  leaveAfterTransfer: vine.boolean().optional(),
+})
+
+/**
+ * Validator for saving personal lesson notes.
+ */
+export const lessonNoteValidator = vine.create({
+  content: vine.string().maxLength(10000).nullable().optional(),
+})
+
+/**
+ * Validator for optional active lesson redirect state on progress toggle.
+ */
+export const toggleProgressValidator = vine.create({
+  activeLessonId: vine.number().positive().withoutDecimals().nullable().optional(),
+})
