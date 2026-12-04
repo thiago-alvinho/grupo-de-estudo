@@ -13,12 +13,12 @@
       return true
       }
       }"
-    
-   class="ui-box-38">
+    class="ui-box-38"
+  >
     {{-- Header Banner --}}
     <div class="hero-greeting">
       <div>
-        <div  class="ui-box-39">
+        <div class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:search', { width: 13, height: 13 })
             <span>Catálogo Geral</span>
@@ -34,7 +34,7 @@
         </p>
       </div>
 
-      <div  class="ui-box-240">
+      <div class="ui-box-240">
         @link({ route: 'videos.create', class: 'btn btn--primary' })
           @svg('lucide:upload-cloud', { width: 16, height: 16 })
           <span>Enviar Novo Vídeo</span>
@@ -42,18 +42,12 @@
       </div>
     </div>
     {{-- Search & Multi-filter Bar --}}
-    <div class="panel ui-box-41" >
-      <form
-        method="GET"
-        action="{{ route('videos.index') }}"
-        
-       class="ui-box-135">
-        <div  class="ui-box-42">
+    <div class="panel ui-box-41">
+      <form method="GET" action="{{ route('videos.index') }}" class="ui-box-135">
+        <div class="ui-box-42">
           {{-- Search Input --}}
-          <div  class="ui-box-241">
-            <span
-              
-             class="ui-box-44">
+          <div class="ui-box-241">
+            <span class="ui-box-44">
               @svg('lucide:search', { width: 17, height: 17 })
             </span>
             <input
@@ -62,17 +56,12 @@
               value="{{ searchTerm || '' }}"
               placeholder="Pesquise por título da aula, fórmula, tópico..."
               class="field__input ui-box-242"
-              
               x-model="clientSearch"
             />
           </div>
           {{-- Track Selector Filter --}}
-          <div  class="ui-box-243">
-            <select
-              name="trackId"
-              class="field__input ui-box-244"
-              
-              onchange="this.form.submit()" >
+          <div class="ui-box-243">
+            <select name="trackId" class="field__input ui-box-244" onchange="this.form.submit()">
               <option value="">Todas as Trilhas</option>
               @each(track in tracks)
                 <option
@@ -86,24 +75,22 @@
             </select>
           </div>
           {{-- Status Quick Filter (Client side via Alpine) --}}
-          <div  class="ui-box-245">
-            <select class="field__input ui-box-244"  x-model="statusFilter">
+          <div class="ui-box-245">
+            <select class="field__input ui-box-244" x-model="statusFilter">
               <option value="all">Status: Todos</option>
               <option value="pending">⏳ Pendentes</option>
               <option value="completed">✓ Concluídos</option>
             </select>
           </div>
           {{-- Action Buttons --}}
-          <div  class="ui-box-246">
-            <button type="submit" class="btn btn--secondary ui-box-247" >
-              <span>Buscar</span>
-            </button>
+          <div class="ui-box-246">
+            <button type="submit" class="btn btn--secondary ui-box-247"><span>Buscar</span></button>
             @if(searchTerm || selectedTrackId)
               <a
                 href="{{ route('videos.index') }}"
                 class="btn btn--secondary ui-box-247"
-                
-                title="Limpar filtros" >
+                title="Limpar filtros"
+              >
                 @svg('lucide:x', { width: 15, height: 15 })
                 <span>Limpar</span>
               </a>
@@ -114,15 +101,15 @@
     </div>
     {{-- Videos Grid --}}
     @if(videos.length > 0)
-      <div
-        class="video-search-grid ui-box-248" >
+      <div class="video-search-grid ui-box-248">
         @each(video in videos)
           <article
             class="video-card ui-box-249"
             data-title="{{ video.title }}"
             data-track="{{ video.trackTitle }}"
             data-completed="{{ video.isCompleted ? 'true' : 'false' }}"
-            x-show="matchesVideo($el)" >
+            x-show="matchesVideo($el)"
+          >
             {{-- YouTube Thumbnail with aspect ratio --}}
             <a
               href="{{
@@ -132,9 +119,9 @@
                   { qs: { lesson: video.publicId } },
                 )
               }}"
-              
               title="Assistir {{ video.title }}"
-             class="ui-box-250">
+              class="ui-box-250"
+            >
               <img
                 src="https://img.youtube.com/vi/{{ video.youtubeVideoId }}/hqdefault.jpg"
                 alt="{{ video.title }}"
@@ -144,12 +131,8 @@
                 onmouseout="this.style.opacity='0.92'; this.style.transform='scale(1)';"
               />
               {{-- Play overlay icon --}}
-              <div
-                
-               class="ui-box-252">
-                <div
-                  
-                 class="ui-box-253">
+              <div class="ui-box-252">
+                <div class="ui-box-253">
                   @svg('lucide:play', {
                     width: 20,
                     height: 20,
@@ -158,16 +141,14 @@
                 </div>
               </div>
               {{-- Completion Badge Overlay --}}
-              <div  class="ui-box-254">
+              <div class="ui-box-254">
                 @if(video.isCompleted)
-                  <span
-                    class="badge ui-box-255" >
+                  <span class="badge ui-box-255">
                     @svg('lucide:check', { width: 12, height: 12 })
                     <span>Concluído</span>
                   </span>
                 @else
-                  <span
-                    class="badge ui-box-256" >
+                  <span class="badge ui-box-256">
                     @svg('lucide:clock', { width: 11, height: 11 })
                     <span>Pendente</span>
                   </span>
@@ -175,13 +156,10 @@
               </div>
             </a>
             {{-- Video Metadata Body --}}
-            <div  class="ui-box-257">
+            <div class="ui-box-257">
               {{-- Track Tag --}}
-              <div
-                
-               class="ui-box-258">
-                <span
-                  class="badge ui-box-259" >
+              <div class="ui-box-258">
+                <span class="badge ui-box-259">
                   @if(video.trackIsPublic)
                     @svg('lucide:globe', { width: 10, height: 10 })
                   @else
@@ -192,9 +170,7 @@
                 </span>
               </div>
               {{-- Video Title --}}
-              <h3
-                
-               class="ui-box-260">
+              <h3 class="ui-box-260">
                 <a
                   href="{{
                     route(
@@ -203,20 +179,16 @@
                       { qs: { lesson: video.publicId } },
                     )
                   }}"
-                  
                   onmouseover="this.style.color='var(--primary)';"
                   onmouseout="this.style.color='inherit';"
-                 class="ui-box-261">
+                  class="ui-box-261"
+                >
                   {{ video.title }}
                 </a>
               </h3>
               {{-- Footer Info & Action --}}
-              <div
-                
-               class="ui-box-262">
-                <span
-                  
-                 class="ui-box-263">
+              <div class="ui-box-262">
+                <span class="ui-box-263">
                   @svg('lucide:user', { width: 12, height: 12 })
                   <span>{{ video.authorName }}</span>
                 </span>
@@ -228,7 +200,8 @@
                       { qs: { lesson: video.publicId } },
                     )
                   }}"
-                  class="btn btn--primary btn--sm ui-box-264" >
+                  class="btn btn--primary btn--sm ui-box-264"
+                >
                   @svg('lucide:play-circle', { width: 13, height: 13 })
                   <span>Assistir</span>
                 </a>
@@ -252,7 +225,7 @@
               Nenhuma videoaula foi cadastrada nas suas trilhas ainda.
             @end
           </p>
-          <div  class="ui-box-265">
+          <div class="ui-box-265">
             @if(searchTerm || selectedTrackId)
               <a href="{{ route('videos.index') }}" class="btn btn--secondary">
                 @svg('lucide:rotate-ccw', { width: 15, height: 15 })

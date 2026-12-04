@@ -1,0 +1,63 @@
+@let(trackTitle = $props.get('trackTitle') || 'esta trilha')
+
+<template x-teleport="body">
+  <div
+    x-show="confirmOpen"
+    x-cloak
+    x-on:click.self="cancelConfirm()"
+    x-on:keydown.escape.window="if (confirmOpen) cancelConfirm()"
+    class="ui-box-153 confirm-modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="transfer-confirm-title"
+  >
+    <div class="surface-card ui-box-154" x-on:click.stop>
+      <div class="ui-box-155">
+        <div class="ui-box-156">
+          <span class="ui-box-164">
+            @svg('lucide:arrow-right-left', { width: 18, height: 18 })
+          </span>
+          <div>
+            <h3 id="transfer-confirm-title" class="display-font ui-box-158">
+              Transferir Posse da Trilha
+            </h3>
+            <p class="ui-box-159">{{ trackTitle }}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn--secondary btn--sm ui-box-160"
+          x-on:click="cancelConfirm()"
+          aria-label="Fechar"
+        >
+          @svg('lucide:x', { width: 14, height: 14 })
+        </button>
+      </div>
+
+      <p class="ui-box-161">
+        Tem certeza que deseja transferir a posse da trilha
+        <strong>{{ trackTitle }}</strong>
+        para
+        <strong x-text="recipientLabel"></strong>?
+        <span x-show="willLeave" x-cloak>
+          Você também sairá da trilha logo após a transferência.
+        </span>
+        <span x-show="!willLeave" x-cloak>
+          Você perderá o controle de dono e continuará na trilha apenas como membro participante.
+        </span>
+      </p>
+
+      <div class="ui-box-162">
+        <button type="button" class="btn btn--secondary btn--sm" x-on:click="cancelConfirm()">
+          Cancelar
+        </button>
+        <button type="button" class="btn btn--primary btn--sm" x-on:click="confirmSubmit()">
+          @svg('lucide:arrow-right-left', { width: 14, height: 14 })
+          <span x-text="willLeave ? 'Confirmar e Sair' : 'Confirmar Transferência'">
+            Confirmar Transferência
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>

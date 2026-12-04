@@ -244,4 +244,72 @@ Alpine.data('profileEditor', function () {
   }
 })
 
+Alpine.data('transferConfirm', function () {
+  return {
+    confirmOpen: false,
+    recipientLabel: '',
+    willLeave: false,
+    validationError: '',
+    pendingForm: null,
+
+    requestConfirm(event) {
+      const form = event.target
+      this.validationError = ''
+
+      const select = form.querySelector('select[name="newOwnerId"]')
+      const emailInput = form.querySelector('input[name="newOwnerEmail"]')
+
+      const selectedId = select ? String(select.value || '').trim() : ''
+      const typedEmail = emailInput ? String(emailInput.value || '').trim() : ''
+
+      if (emailInput && typedEmail && !emailInput.checkValidity()) {
+        emailInput.reportValidity()
+        return
+      }
+
+      if (!selectedId && !typedEmail) {
+        this.validationError =
+          select && emailInput
+            ? 'Selecione um membro participante ou informe o e-mail do novo dono.'
+            : select
+              ? 'Selecione o novo dono da trilha para continuar.'
+              : 'Informe o e-mail do novo dono da trilha para continuar.'
+        return
+      }
+
+      if (typedEmail) {
+        this.recipientLabel = typedEmail
+      } else if (select && select.selectedOptions.length > 0) {
+        this.recipientLabel =
+          select.selectedOptions[0].textContent?.trim() || 'o usuário selecionado'
+      } else {
+        this.recipientLabel = 'o usuário selecionado'
+      }
+
+      const leaveCheckbox = form.querySelector('input[type="checkbox"][name="leaveAfterTransfer"]')
+      const leaveHidden = form.querySelector('input[type="hidden"][name="leaveAfterTransfer"]')
+      this.willLeave = Boolean(
+        (leaveCheckbox && leaveCheckbox.checked) || (leaveHidden && leaveHidden.value === 'true')
+      )
+
+      this.pendingForm = form
+      this.confirmOpen = true
+    },
+
+    cancelConfirm() {
+      this.confirmOpen = false
+      this.pendingForm = null
+    },
+
+    confirmSubmit() {
+      const form = this.pendingForm
+      this.confirmOpen = false
+      this.pendingForm = null
+      if (form) {
+        form.submit()
+      }
+    },
+  }
+})
+
 Alpine.start()

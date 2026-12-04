@@ -232,7 +232,7 @@
             <h2 class="surface-card__title">Posse da Trilha</h2>
           </div>
 
-          <div class="ui-box-135">
+          <div class="ui-box-135" x-data="transferConfirm">
             <p class="ui-box-136">
               Dono atual:
               <strong class="ui-box-137">
@@ -243,8 +243,7 @@
               route: 'tracks.transfer_ownership',
               routeParams: { uuid: track.publicId },
               method: 'POST',
-              onsubmit:
-                "return confirm('Tem certeza que deseja transferir a posse desta trilha para o usuário informado?');",
+              'x-on:submit.prevent': 'requestConfirm($event)',
               class: 'ui-box-90',
             })
               @if(transferCandidates && transferCandidates.length > 0)
@@ -252,7 +251,12 @@
                   <label for="edit-newOwnerId" class="field__label ui-box-138">
                     Selecionar membro participante
                   </label>
-                  <select id="edit-newOwnerId" name="newOwnerId" class="field__input">
+                  <select
+                    id="edit-newOwnerId"
+                    name="newOwnerId"
+                    class="field__input"
+                    x-on:change="validationError = ''"
+                  >
                     <option value="">Selecione um membro...</option>
                     @each(candidate in transferCandidates)
                       <option value="{{ candidate.id }}">
@@ -278,6 +282,7 @@
                   name="newOwnerEmail"
                   class="field__input"
                   placeholder="Ex: colega@universidade.edu.br"
+                  x-on:input="validationError = ''"
                 />
               </div>
               @if(isOwner)
@@ -287,6 +292,13 @@
                 </label>
               @end
 
+              <p
+                class="transfer-validation-error"
+                x-show="validationError"
+                x-text="validationError"
+                x-cloak
+              ></p>
+
               <div class="ui-box-140">
                 <button type="submit" class="btn btn--secondary">
                   @svg('lucide:arrow-right-left', { width: 15, height: 15 })
@@ -294,6 +306,7 @@
                 </button>
               </div>
             @end
+            @!confirmTransferModal({ trackTitle: track.title })
           </div>
         </section>
       </div>
@@ -313,7 +326,9 @@
               
               
               
+              
               Preview em Tempo Real
+
 
 
 

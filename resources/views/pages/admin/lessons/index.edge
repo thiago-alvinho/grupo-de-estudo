@@ -1,9 +1,9 @@
 @layouts.app({ title: 'Painel Administrativo — Vídeos' })
-  <div  class="ui-box-38">
+  <div class="ui-box-38">
     {{-- Header --}}
     <div class="hero-greeting">
       <div>
-        <div  class="ui-box-39">
+        <div class="ui-box-39">
           <span class="badge badge--primary">
             @svg('lucide:shield', { width: 13, height: 13 })
             <span>Painel Administrativo</span>
@@ -15,7 +15,7 @@
         </p>
       </div>
 
-      <div  class="ui-box-40">
+      <div class="ui-box-40">
         @link({ route: 'videos.create', class: 'btn btn--primary' })
           @svg('lucide:upload-cloud', { width: 15, height: 15 })
           <span>Cadastrar Novo Vídeo</span>
@@ -23,16 +23,10 @@
       </div>
     </div>
     {{-- Filter bar --}}
-    <div class="panel ui-box-41" >
-      <form
-        method="GET"
-        action="{{ route('admin.videos') }}"
-        
-       class="ui-box-42">
-        <div  class="ui-box-43">
-          <span
-            
-           class="ui-box-44">
+    <div class="panel ui-box-41">
+      <form method="GET" action="{{ route('admin.videos') }}" class="ui-box-42">
+        <div class="ui-box-43">
+          <span class="ui-box-44">
             @svg('lucide:search', { width: 16, height: 16 })
           </span>
           <input
@@ -41,16 +35,11 @@
             value="{{ searchTerm || '' }}"
             placeholder="Buscar por título ou trilha..."
             class="field__input ui-box-45"
-            
           />
         </div>
 
-        <div  class="ui-box-46">
-          <select
-            name="trackId"
-            class="field__input ui-box-47"
-            
-            onchange="this.form.submit()" >
+        <div class="ui-box-46">
+          <select name="trackId" class="field__input ui-box-47" onchange="this.form.submit()">
             <option value="">Todas as Trilhas</option>
             @each(track in tracks)
               <option
@@ -63,9 +52,9 @@
           </select>
         </div>
 
-        <button type="submit" class="btn btn--secondary ui-box-48" >Filtrar</button>
+        <button type="submit" class="btn btn--secondary ui-box-48">Filtrar</button>
         @if(searchTerm || selectedTrackId)
-          <a href="{{ route('admin.videos') }}" class="btn btn--secondary ui-box-48" >
+          <a href="{{ route('admin.videos') }}" class="btn btn--secondary ui-box-48">
             @svg('lucide:x', { width: 14, height: 14 })
             <span>Limpar</span>
           </a>
@@ -73,32 +62,22 @@
       </form>
     </div>
     {{-- Lessons Table --}}
-    <div class="panel ui-box-49" >
-      <div  class="ui-box-50">
-        <table  class="ui-box-51">
+    <div class="panel ui-box-49">
+      <div class="ui-box-50">
+        <table class="ui-box-51">
           <thead>
-            <tr  class="ui-box-52">
-              <th  class="ui-box-53">
-                Preview
-              </th>
-              <th  class="ui-box-54">
-                Título do Vídeo
-              </th>
-              <th  class="ui-box-54">
-                Trilha Vinculada
-              </th>
-              <th  class="ui-box-54">Autor</th>
-              <th
-                
-               class="ui-box-55">
-                Ações
-              </th>
+            <tr class="ui-box-52">
+              <th class="ui-box-53">Preview</th>
+              <th class="ui-box-54">Título do Vídeo</th>
+              <th class="ui-box-54">Trilha Vinculada</th>
+              <th class="ui-box-54">Autor</th>
+              <th class="ui-box-55">Ações</th>
             </tr>
           </thead>
           <tbody>
             @each(lesson in lessons)
-              <tr  class="ui-box-56">
-                <td  class="ui-box-57">
+              <tr class="ui-box-56">
+                <td class="ui-box-57">
                   <a
                     href="{{
                       route(
@@ -117,35 +96,37 @@
                     />
                   </a>
                 </td>
-                <td  class="ui-box-57">
-                  <div  class="ui-box-60">{{ lesson.title }}</div>
+                <td class="ui-box-57">
+                  <div class="ui-box-60">{{ lesson.title }}</div>
                 </td>
-                <td  class="ui-box-57">
+                <td class="ui-box-57">
                   <a
-                    href="{{ route('tracks.show', { uuid: lesson.studyTrack.publicId }) }}"
-                    
-                   class="ui-box-61">
+                    href="{{
+                      route('tracks.show', {
+                        uuid: lesson.studyTrack.publicId,
+                      })
+                    }}"
+                    class="ui-box-61"
+                  >
                     {{
                       lesson.studyTrack
                         ? lesson.studyTrack.title
                         : 'Sem trilha'
                     }}
                   </a>
-                  <div  class="ui-box-62">
+                  <div class="ui-box-62">
                     {{ lesson.studyTrack && lesson.studyTrack.isPublic ? 'Pública' : 'Privada' }}
                   </div>
                 </td>
-                <td  class="ui-box-63">
+                <td class="ui-box-63">
                   {{
                     lesson.studyTrack && lesson.studyTrack.user
                       ? lesson.studyTrack.user.fullName || lesson.studyTrack.user.email
                       : 'Desconhecido'
                   }}
                 </td>
-                <td  class="ui-box-64">
-                  <div
-                    
-                   class="ui-box-65">
+                <td class="ui-box-64">
+                  <div class="ui-box-65">
                     <a
                       href="{{
                         route(

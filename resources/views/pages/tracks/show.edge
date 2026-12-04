@@ -176,7 +176,7 @@
               <strong>excluir a trilha</strong>.
             </p>
 
-            <div class="ui-box-166">
+            <div class="ui-box-166" x-data="transferConfirm">
               <span class="ui-box-167">
                 @svg('lucide:user-check', {
                   width: 15,
@@ -190,12 +190,11 @@
                   route: 'tracks.transfer_ownership',
                   routeParams: { uuid: track.publicId },
                   method: 'POST',
-                  onsubmit:
-                    "return confirm('Confirmar transferência de posse e saída desta trilha?');",
+                  'x-on:submit.prevent': 'requestConfirm($event)',
                   class: 'ui-box-148',
                 })
                   <input type="hidden" name="leaveAfterTransfer" value="true" />
-                  <select name="newOwnerId" class="field__input" required>
+                  <select name="newOwnerId" class="field__input" x-on:change="validationError = ''">
                     <option value="">Selecione o novo dono da trilha...</option>
                     @each(candidate in transferCandidates)
                       <option value="{{ candidate.id }}">
@@ -204,11 +203,18 @@
                       </option>
                     @end
                   </select>
+                  <p
+                    class="transfer-validation-error"
+                    x-show="validationError"
+                    x-text="validationError"
+                    x-cloak
+                  ></p>
                   <button type="submit" class="btn btn--primary btn--sm ui-box-168">
                     @svg('lucide:arrow-right-left', { width: 14, height: 14 })
                     <span>Transferir Posse e Sair</span>
                   </button>
                 @end
+                @!confirmTransferModal({ trackTitle: track.title })
               @else
                 <p class="ui-box-169">
                   Não há outros usuários cadastrados na plataforma para receber a posse no momento.
@@ -475,7 +481,9 @@
                 
                 
                 
+                
                 Sincronizado automaticamente na sua conta
+
 
 
 
@@ -900,7 +908,7 @@
       @end
       {{-- CARD 4: TRANSFERIR POSSE DA TRILHA (Owner or Admin) --}}
       @if(canManage)
-        <div class="surface-card ui-box-212">
+        <div class="surface-card ui-box-212" x-data="transferConfirm">
           <h3 class="display-font ui-box-197">
             @svg('lucide:crown', {
               width: 17,
@@ -920,8 +928,7 @@
             route: 'tracks.transfer_ownership',
             routeParams: { uuid: track.publicId },
             method: 'POST',
-            onsubmit:
-              "return confirm('Tem certeza que deseja transferir a posse desta trilha para o usuário informado?');",
+            'x-on:submit.prevent': 'requestConfirm($event)',
             class: 'ui-box-148',
           })
             @if(transferCandidates && transferCandidates.length > 0)
@@ -929,6 +936,7 @@
                 name="newOwnerId"
                 class="field__input"
                 aria-label="Selecionar membro participante"
+                x-on:change="validationError = ''"
               >
                 <option value="">Selecionar membro participante...</option>
                 @each(candidate in transferCandidates)
@@ -950,6 +958,7 @@
                   : 'Digite o e-mail do novo dono...'
               }}"
               aria-label="E-mail do novo dono da trilha"
+              x-on:input="validationError = ''"
             />
             @if(isOwner)
               <label class="ui-box-214">
@@ -958,11 +967,19 @@
               </label>
             @end
 
+            <p
+              class="transfer-validation-error"
+              x-show="validationError"
+              x-text="validationError"
+              x-cloak
+            ></p>
+
             <button type="submit" class="btn btn--secondary btn--sm ui-box-168">
               @svg('lucide:arrow-right-left', { width: 14, height: 14 })
               <span>Transferir Posse</span>
             </button>
           @end
+          @!confirmTransferModal({ trackTitle: track.title })
         </div>
       @end
     </aside>
